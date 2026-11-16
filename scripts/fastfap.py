@@ -98,9 +98,7 @@ class Main(App):
                 return 1
 
             if not relocation_sections:
-                self.logger.info(
-                    "No relocation sections found, creating minimal FAP"
-                )
+                self.logger.info("No relocation sections found, creating minimal FAP")
                 self._create_minimal_fap(fap_output_path)
                 return 0
 
@@ -171,7 +169,9 @@ class Main(App):
                     if attempt < max_retries - 1:
                         time.sleep(0.15 * (attempt + 1))
                     else:
-                        self.logger.error("objcopy failed after %d attempts", max_retries)
+                        self.logger.error(
+                            "objcopy failed after %d attempts", max_retries
+                        )
                         return 1
 
         return 0
@@ -197,10 +197,14 @@ class Main(App):
         try:
             elf = ELFFile(io.BytesIO(data))
             if not any(s.name == ".fapmeta" for s in elf.iter_sections()):
-                self.logger.warning("Minimal FAP %s is missing a .fapmeta section", fap_path)
+                self.logger.warning(
+                    "Minimal FAP %s is missing a .fapmeta section", fap_path
+                )
         except Exception as e:  # noqa: BLE001 - keep building even if parse fails
             self.logger.warning(
-                "Could not parse %s as ELF while validating minimal FAP: %s", fap_path, e
+                "Could not parse %s as ELF while validating minimal FAP: %s",
+                fap_path,
+                e,
             )
 
         with open(fap_path, "wb") as f:

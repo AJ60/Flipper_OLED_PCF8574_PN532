@@ -128,7 +128,9 @@ class Main(App):
                 # Clean up stale commit-tagged artifacts from earlier commits so they don't accumulate
                 for item in listdir(self.output_dir_path):
                     item_path = join(self.output_dir_path, item)
-                    if item.startswith("flipper-z-") or item.startswith(f"{self.target}-update-"):
+                    if item.startswith("flipper-z-") or item.startswith(
+                        f"{self.target}-update-"
+                    ):
                         if self.args.suffix not in item:
                             try:
                                 if os.path.isdir(item_path):
@@ -136,7 +138,9 @@ class Main(App):
                                 else:
                                     os.remove(item_path)
                             except Exception as ex:
-                                self.logger.warning(f"Failed to remove stale artifact {item}: {ex}")
+                                self.logger.warning(
+                                    f"Failed to remove stale artifact {item}: {ex}"
+                                )
 
         if not exists(self.output_dir_path):
             self.logger.debug(f"Creating output directory {self.output_dir_path}")
@@ -343,7 +347,8 @@ class Main(App):
                                 for file in files:
                                     full_path = join(root, file)
                                     rel_path = join(
-                                        "asset_packs", relpath(full_path, extra_packs_dir)
+                                        "asset_packs",
+                                        relpath(full_path, extra_packs_dir),
                                     )
                                     rz.write(full_path, rel_path)
 

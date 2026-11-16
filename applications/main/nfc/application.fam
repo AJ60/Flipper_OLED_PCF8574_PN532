@@ -677,4 +677,3 @@ App(
     requires=["nfc"],
     sources=["plugins/supported_cards/hotels.c"],
 )
-
