@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing! This project is a DIY hardware firmware fork targeting the **WeAct STM32WB55** with I2C OLED, PCF8574 keypad, PN532 NFC, CC1101 Sub-GHz, and 125 kHz LF-RFID.
 
-**Maintainer**: [AJ_60](https://github.com/AJ60)
+**Maintainer**: [AJ60](https://github.com/AJ60)
 
 > [!IMPORTANT]
 > All contributions must comply with the project's **educational and ethical use** policy.

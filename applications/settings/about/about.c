@@ -23,7 +23,7 @@ static DialogMessageButton about_screen_product(DialogsApp* dialogs, DialogMessa
         furi_hal_version_get_model_name(),
         furi_hal_version_get_model_code());
 
-    // Obfuscated string: "Firmware 2.2 by AJ_60\nLink: github.com/AJ60/\noled_flipper"
+    // Obfuscated string: "Firmware 2.2 by AJ60\nLink: github.com/AJ60/\noled_flipper"
     const uint8_t encrypted_text[] = {0x1c, 0x33, 0x28, 0x37, 0x2d, 0x3b, 0x28, 0x3f, 0x7a, 0x68,
                                       0x74, 0x68, 0x7a, 0x38, 0x23, 0x7a, 0x1b, 0x10, 0x05, 0x6c,
                                       0x6a, 0x50, 0x16, 0x33, 0x34, 0x31, 0x60, 0x7a, 0x3d, 0x33,

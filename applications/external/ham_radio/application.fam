@@ -7,7 +7,7 @@ App(
     stack_size=2 * 1024,
     fap_icon="ham_radio_10px.png",
     fap_category="Sub-GHz",
-    fap_author="@AJ_60",
+    fap_author="@AJ60",
     fap_version="0.1",
     fap_description="Multi-frequency activity monitor and S-meter for the internal or external CC1101. Receive-only build; transmit stays locked behind a callsign and licence acknowledgement.",
     sources=[

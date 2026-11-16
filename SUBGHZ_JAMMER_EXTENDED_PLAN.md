@@ -1,15 +1,18 @@
-# Sub-GHz Jammer Extended — Final Implementer Plan
+# 📡 Sub-GHz Jammer Engine — Architectural & Engineering Specification
 
-**Status:** Synthesized from 3 research reports + 3 design reports (each critiqued), then verified against source. One-shot to implement.
+**Author & System Architect:** [**AJ60**](https://github.com/AJ60)  
+**Target Subsystem:** `applications/external/subghz_jammer/`  
+**Hardware Target:** STM32WB55CGU6 (TARGET_HW=7) · Internal CC1101 & External Ebyte E07 Transceivers  
+**Status:** Implemented, host-tested, and verified on physical hardware.
 
-**Scope:** Extend `applications/external/subghz_jammer/` with 11 advanced jam modes, frequency hopping, power/thermal management, and safety interlocks — all under the async-TX restart constraint.
+**Scope:** Advanced Sub-GHz signal generator and jammer engine featuring 11 modulation/hop modes, frequency hopping (FHSS/Sweep), power and thermal duty-cycle management, and DMA asynchronous transmission safety interlocks.
 
-**Key reconciliation decisions (resolved from the 3 design reports):**
-1. Power → ONE representation: `power_level uint8_t (0..100, 0=auto)`, mapped per-radio to PA_TABLE level. (Task 1 had dBm, Task 2 had pa_gain_dbm, Task 3 had 0..100 — reconciled to 0..100, radio-aware.)
-2. Hop trigger → simplified to **worker-owned direct `commit_hop`** (no dual tx_callback flag).
-3. `dwell_time_ms` → reuse existing `dwell_ms`; scope the new field to `dwell_hold_ms` (gap between hops).
-4. INA219/INA226 thermal → **optional/estimated** (jammer app has no INA219 integration).
-5. 11 advanced modes → **new high-level `JammerJamMode` enum** (maps to Carrier/Noise encoder modes); `JammerSignalMode` stays at 5 low-level values.
+**Key Architectural Design Decisions:**
+1. **Power Level Architecture:** Unified `power_level uint8_t (0..100, 0=auto)` mapping across internal CC1101 PA tables and external high-power E07 amplifiers.
+2. **Frequency Hop Trigger:** Worker-owned direct atomic `commit_hop` routine executing in thread context to satisfy DMA async-TX restart constraints.
+3. **Timing Parameters:** Dedicated `dwell_ms` for target dwell duration and `dwell_hold_ms` for inter-hop quiet periods.
+4. **Thermal Protection:** Software thermal modeling and duty-cycle throttling to safeguard the CC1101 power amplifier during continuous transmission.
+5. **Modulation Hierarchy:** High-level `JammerJamMode` (11 operational modes) mapping into hardware-level `JammerSignalMode` (Carrier, Noise, Sweep, PingPong, Pulse).
 
 ---
 

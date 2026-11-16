@@ -1,6 +1,6 @@
 # File Picker GUI prompt {#js_gui__file_picker}
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---

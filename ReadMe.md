@@ -1,6 +1,6 @@
 # 🐬 DIY Flipper Zero (OLED Edition) — Cybersecurity Research Platform
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---
@@ -11,7 +11,7 @@
 [![CI Build](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/build.yml/badge.svg)](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/build.yml)
 [![FBT Build](https://img.shields.io/badge/build-FBT-blue.svg)](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 [![Platform](https://img.shields.io/badge/platform-STM32WB55-orange.svg)](https://www.st.com/en/microcontrollers-microprocessors/stm32wb-series.html)
-[![Maintainer](https://img.shields.io/badge/maintainer-AJ__60-brightgreen.svg)](https://github.com/AJ60)
+[![Maintainer](https://img.shields.io/badge/maintainer-AJ60-brightgreen.svg)](https://github.com/AJ60)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)](LICENSE)
 
 > [!CAUTION]
@@ -688,6 +688,11 @@ The DIY Flipper Zero (OLED Edition) includes unique enhancements combining the b
 ---
 
 ### 📚 Deep-Dive Documentation Index
+* 📄 [**Research-Grade Academic White Paper**](documentation/RESEARCH_WHITE_PAPER.md) — IEEE/ACM formatted formal analysis of concurrency, real-time bus arbitration, RF synthesis, and cryptographic frontends.
+* 🚀 [**Project Evolution & Engineering Journey**](documentation/PROJECT_EVOLUTION_AND_JOURNEY.md) — Complete history from stock Flipper Zero to modular DIY architecture, 10 milestones, and lessons learned.
+* 🛠️ [**External Tools, Instrumentation & Development Ecosystem**](documentation/EXTERNAL_TOOLS_AND_ECOSYSTEM.md) — ARM toolchain, SCons/FBT, dfu-util, STM32CubeProgrammer, openocd, OTP tools, and RF test bench.
+* 📢 [**Public Forum Showcase & Multi-Platform Release Kit**](documentation/PUBLIC_SHOWCASE_AND_RELEASE_KIT.md) — Ready-to-publish content for LinkedIn, CV/Portfolio, YouTube video script, Instagram carousel, and community forums.
+* 🧠 [**System Topology & Architecture Knowledge Graph**](documentation/SYSTEM_TOPOLOGY_KNOWLEDGE_GRAPH.md) — Complete system ontology, pin routing matrix, and peripheral dataflow diagrams.
 * 🏛️ [**System & Firmware Architecture Guide**](documentation/ARCHITECTURE.md) — FreeRTOS task scheduling, memory maps, and Furi OS primitives.
 * 🌊 [**Firmware Boot & System Lifecycle Guide**](documentation/BOOT_AND_LIFECYCLE.md) — Waterfall boot sequence, OTP validation, bus recovery, and sleep/wake state machines.
 * 🎨 [**Asset Packs Format & Catalog Guide**](documentation/file_formats/AssetPacks.md) — 55 pre-bundled community themes, animation/icon formats, and custom pack creation (see full [**Asset Packs Catalog**](assets/packs/ReadMe.md)).
@@ -732,6 +737,6 @@ The LF-RFID 125 kHz subsystem operates using discrete analog components:
 
 ## 🤝 Credits and Maintainer
 
-* **Maintainer & Developer**: [**AJ_60**](https://github.com/AJ60)
-* **Design & Code Contributors**: Nucleus Dark, Lamtran, artema0g, and the Flipper Zero / Momentum community.
+* **Lead Hardware Architect & Firmware Maintainer**: [**AJ60**](https://github.com/AJ60)
+* **Upstream Lineage & Full Credits**: See [**CREDITS.md**](CREDITS.md) for complete acknowledgments of Momentum Firmware, Flipper Devices Inc., Unleashed, RogueMaster, community contributors, and silicon manufacturers.
 * **License**: Open-source under the [GNU General Public License v3.0](LICENSE).

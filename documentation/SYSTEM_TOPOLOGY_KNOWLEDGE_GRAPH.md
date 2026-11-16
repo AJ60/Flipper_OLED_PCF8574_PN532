@@ -1,6 +1,7 @@
 # 🧠 System Architecture & Hardware Knowledge Graph — DIY Flipper Zero (OLED Edition)
 
 **Repository**: [`Flipper_OLED_PCF8574_PN532`](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)  
+**Hardware Architect & Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Hardware Target**: WeAct STM32WB55CGU6 (Dual-Core: Cortex-M4 @ 64MHz + Cortex-M0+ @ 32MHz)  
 **Firmware Base**: Momentum Firmware with custom DIY hardware HAL adaptations  
 

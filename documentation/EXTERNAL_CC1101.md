@@ -7,7 +7,7 @@
 - **Ebyte E07-900M20S** (868/915 MHz, +20 dBm / 100 mW with onboard PA/LNA)
 - **Generic CC1101 Breakout Modules** (Standard 3.3V green/blue boards without external PA)
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---

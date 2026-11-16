@@ -1,7 +1,7 @@
 # 🌊 Firmware Boot & System Lifecycle: DIY Flipper Zero (OLED Edition)
 
 **Target MCU**: STM32WB55CGU6  
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)
+**Maintainer**: [**AJ60**](https://github.com/AJ60)
 
 ---
 

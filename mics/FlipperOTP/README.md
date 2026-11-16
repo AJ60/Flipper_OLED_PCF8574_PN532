@@ -1,6 +1,6 @@
 # 🐬 DIY Flipper Zero — OTP Tool
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---
@@ -145,7 +145,7 @@ Requires: Python 3.11+, PyInstaller, tkinter.
 
 ## 🤝 Credits & Author
 
-Maintained and developed by [**AJ_60**](https://github.com/AJ60).
+Maintained and developed by [**AJ60**](https://github.com/AJ60).
 
 ---
 

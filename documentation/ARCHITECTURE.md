@@ -3,7 +3,7 @@
 **Target MCU**: STM32WB55CGU6 (ARM Cortex-M4 @ 64 MHz + ARM Cortex-M0+ @ 32 MHz)  
 **RTOS**: FreeRTOS Kernel v10.5.1  
 **Framework**: Furi OS & Furi HAL  
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)
+**Maintainer**: [**AJ60**](https://github.com/AJ60)
 
 ---
 

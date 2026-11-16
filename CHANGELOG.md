@@ -31,7 +31,7 @@
 
 ---
 
-## [v2.2-OLED] — 2026-08-30 — DIY Flipper Zero (OLED Edition by AJ_60)
+## [v2.2-OLED] — 2026-08-30 — DIY Flipper Zero (OLED Edition by AJ60)
 
 ### Highlights & Enhancements
 

@@ -4,7 +4,7 @@ With this application, you can combine up to 5 .sub files into one remote, and u
 A Map Files is a .txt files that the application uses to store information about remotes
 # How to use
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---

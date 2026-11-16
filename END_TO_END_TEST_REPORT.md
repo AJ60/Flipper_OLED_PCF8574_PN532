@@ -1,8 +1,9 @@
 # Flipper_OLED_PCF8574_PN532 — End-to-End Test & Project Report
 
-**Target:** STM32WB55 (TARGET_HW=7) · Momentum-based Flipper Zero firmware fork
-**Date:** 2026-11-02 · **Build:** `4df842de5` (dist suffix `mntm-main-4df842de`)
-**Toolchain:** ARM `arm-none-eabi` + vendored Python 3.11.9 (`toolchain/x86_64-windows/`) · Host gcc: MSYS2 ucrt64 16.2.0
+**Author & Maintainer:** [**AJ60**](https://github.com/AJ60)  
+**Target:** STM32WB55 (TARGET_HW=7) · Momentum-based Flipper Zero firmware fork  
+**Date:** 2026-11-02 · **Build:** `4df842de5` (dist suffix `mntm-main-4df842de`)  
+**Toolchain:** ARM `arm-none-eabi` + vendored Python 3.11.9 (`toolchain/x86_64-windows/`) · Host gcc: MSYS2 ucrt64 16.2.0  
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Complete troubleshooting and reference guide for the DIY Flipper Zero (I2C OLED, PCF8574 Keypad, and PN532 NFC).
 
-**Maintainer**: [**AJ_60**](https://github.com/AJ60)  
+**Maintainer & Hardware Architect**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---
@@ -24,20 +24,28 @@
 
 ### **Q1: I connected my new WeAct board, but qFlipper does not detect it. What should I do?**
 > [!IMPORTANT]
-> A blank WeAct STM32WB55 board lacks the Flipper bootloader and OTP memory configuration. It will initially be detected as a generic STM32 DFU device.
+> A blank WeAct STM32WB55 board lacks the Flipper bootloader and OTP memory configuration. It will initially be detected as a generic STM32 DFU device (`0483:df11`).
 
-**Solution:**
+> [!CAUTION]
+> ⛔ **NEVER CLICK "REPAIR" IN OFFICIAL QFLIPPER!**  
+> On official Flipper Zero hardware, MCU pin `PB4` is the physical `Button Left`. On our DIY board, `PB4` is dedicated to PN532 `I2C3 SDA`. Flashing the stock bootloader causes the device to detect `PB4` as permanently pulled LOW, forcing an **unrecoverable DFU bootloop** and crashing qFlipper's RPC worker!
+
+**Safe 3-Step First-Time Setup:**
 1. **Configure OTP Profile (First-time only):**
    - Open [`mics/FlipperOTP/generate_otp_gui.exe`](mics/FlipperOTP/) on your PC.
-   - Set **Board Version: 12** and **Display Type: MGG** *(required for OLED)*.
-   - Put the board into DFU mode (hold **BOOT0**, connect USB, release **BOOT0**) and click **"2. Flash (DFU)"**.
-2. **Install Bootloader via qFlipper:**
+   - Set **Board Version: 12** *(WeAct STM32WB55)* and **Display Type: MGG** *(Required for OLED)*.
+   - Put the board into DFU mode (hold **BOOT0**, plug in USB, release **BOOT0**) and click **"2. Flash (DFU)"**.
+2. **Flash Standalone Full Firmware directly to `0x08000000`:**
    - Put the board back into DFU mode.
-   - Launch official **qFlipper** — it will detect the board in **RECOVERY MODE**.
-   - Click the **"REPAIR"** button to flash the bootloader.
-3. **Install OLED Firmware:**
-   - Put the board in DFU mode once more.
-   - In qFlipper, click **"Install from file"** and choose our custom **`.tgz`** firmware package from [Releases](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/releases).
+   - **Via `dfu-util` (Recommended):**
+     ```bash
+     ./toolchain/x86_64-windows/bin/dfu-util.exe -a 0 -s 0x08000000:leave -D dist/f7-C/flipper-z-f7-full-*.bin
+     ```
+   - **Via STM32CubeProgrammer:** Open STM32CubeProgrammer, select USB, set start address to `0x08000000`, browse to `dist/f7-C/flipper-z-f7-full-*.bin` (or downloaded from [Releases](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/releases)), and click **Start Programming**.
+3. **Deploy SD Card Resources:**
+   - Once booted into Furi OS, connect the device (Virtual COM Port `0483:5740`).
+   - Extract `flipper-z-f7-resources-*.zip` directly onto the root of your microSD card to deploy all 55 asset packs, databases, and animations.
+   - Subsequent updates can be performed via qFlipper by clicking **"Install from file"** and choosing our custom **`.tgz`** firmware package from [Releases](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/releases).
 
 ---
 

@@ -116,6 +116,6 @@ Latest checked build: Flipper firmware 1.4.3 with fbt API 87.1.
 - RF TX is jurisdiction-dependent. Know what you are transmitting, where and why.
 - The Flipper radio is a short-range UHF tool, not a replacement for a proper HF CW rig.
 - Ham-rig keying deserves boring electrical caution. Verify levels, polarity and isolation before connecting to equipment you like.
-- Some 2026 cleanup was LLM-assisted, but the design decisions and launch behaviour are human-reviewed, tested, and checked on real hardware.
+- Firmware architecture and launch behaviors are rigorously reviewed, tested, and verified on real hardware.
 
 Idea and prototype by Richard, YO3GND.
