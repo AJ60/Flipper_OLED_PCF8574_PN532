@@ -685,6 +685,28 @@ The DIY Flipper Zero (OLED Edition) includes unique enhancements combining the b
    - Optimized for **fast 15-second firmware updates**: core themes (**Momentum** & **WatchDogs**) are pre-packaged into `resources.tar.gz`, while all 55 community themes are pre-compiled and bundled into the standalone `flipper-z-f7-resources-*.zip` for instant 3-second extraction to SD card root.
    - Complete sources, metadata, conversion scripts, and previews archived under [`mics/Asset-Packs/`](mics/Asset-Packs/).
 
+9. 🛠️ **Built-in Red-Team Hardware Diagnostic CLI (`hw_diag`)**:
+   - Access via USB-CDC Serial CLI (`115200 8N1`):
+   ```text
+   >: hw_diag
+   [DIAG] RCC->CSR: 0x0C000000 | Reset Flags: NRST_PIN 
+   [DIAG] Scanning Power Bus (I2C1)...
+     -> Found 0x20 [PCF8574 Keypad] ACK in 118 us
+     -> Found 0x3C [OLED (SSD1306/SH1106)] ACK in 115 us
+     -> Found 0x40 [INA219/INA226 Fuel Gauge] ACK in 122 us
+   [DIAG] Scanning External Bus (I2C3)...
+     -> Found 0x24 [PN532 NFC Controller] ACK in 138 us
+   [DIAG] PCF8574 Port: 0xFF | INT(PB0): HIGH(Idle) | Active: (None)
+   [DIAG] PN532 IRQ(PA2): HIGH(Idle)
+   ```
+   - Automatically profiles microsecond ACK latency via Cortex-M4 `DWT->CYCCNT` and decodes hardware reset vectors (`BOR`, `IWDG`, `PINRSTF`).
+
+10. 🔌 **Automatic 9-Clock I²C Bus Lockup Recovery**:
+    - During early boot and after any hard reset, the hardware driver clocks `SCL` up to 9 times with Open-Drain pull-ups followed by an explicit I²C `STOP` condition, clearing slaves (OLED, PCF8574, PN532) that were wedged mid-transfer pulling `SDA` low.
+
+11. 🧩 **Modular Board Abstraction Header (`board_config.h`)**:
+    - All peripheral addresses, display types, column offsets, keypad masks, and GPIO pins are centralized in [`targets/furi_hal_include/board_config.h`](targets/furi_hal_include/board_config.h), allowing builders to swap between `SSD1306` (offset 0) and `SH1106` (offset 2) or alternative pinouts with a single define.
+
 ---
 
 ### 📚 Deep-Dive Documentation Index

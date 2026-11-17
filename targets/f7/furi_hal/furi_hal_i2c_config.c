@@ -24,10 +24,38 @@
 
 FuriMutex* furi_hal_i2c_bus_power_mutex = NULL;
 
+static void furi_hal_i2c_bus_recover_9clocks(const GpioPin* scl, const GpioPin* sda) {
+    furi_hal_gpio_init(scl, GpioModeOutputOpenDrain, GpioPullUp, GpioSpeedHigh);
+    furi_hal_gpio_init(sda, GpioModeOutputOpenDrain, GpioPullUp, GpioSpeedHigh);
+    furi_hal_gpio_write(sda, true);
+    furi_hal_gpio_write(scl, true);
+    furi_delay_us(5);
+
+    // If SDA is held low by a hung slave, clock SCL up to 9 times until slave releases SDA
+    for(uint8_t i = 0; i < 9; i++) {
+        if(furi_hal_gpio_read(sda)) {
+            break;
+        }
+        furi_hal_gpio_write(scl, false);
+        furi_delay_us(5);
+        furi_hal_gpio_write(scl, true);
+        furi_delay_us(5);
+    }
+
+    // Generate I2C STOP condition: SDA transitions from LOW to HIGH while SCL is HIGH
+    furi_hal_gpio_write(sda, false);
+    furi_delay_us(5);
+    furi_hal_gpio_write(scl, true);
+    furi_delay_us(5);
+    furi_hal_gpio_write(sda, true);
+    furi_delay_us(5);
+}
+
 static void furi_hal_i2c_bus_power_event(FuriHalI2cBus* bus, FuriHalI2cBusEvent event) {
     if(event == FuriHalI2cBusEventInit) {
         furi_hal_i2c_bus_power_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
         bus->current_handle = NULL;
+        furi_hal_i2c_bus_recover_9clocks(&gpio_i2c_1_scl, &gpio_i2c_1_sda);
     } else if(event == FuriHalI2cBusEventDeinit) {
         furi_mutex_free(furi_hal_i2c_bus_power_mutex);
     } else if(event == FuriHalI2cBusEventLock) {
@@ -110,6 +138,7 @@ static void furi_hal_i2c_bus_external_event(FuriHalI2cBus* bus, FuriHalI2cBusEve
     if(event == FuriHalI2cBusEventInit) {
         furi_hal_i2c_bus_external_mutex = furi_mutex_alloc(FuriMutexTypeNormal);
         bus->current_handle = NULL;
+        furi_hal_i2c_bus_recover_9clocks(&gpio_i2c_3_scl, &gpio_i2c_3_sda);
     } else if(event == FuriHalI2cBusEventDeinit) {
         furi_mutex_free(furi_hal_i2c_bus_external_mutex);
     } else if(event == FuriHalI2cBusEventLock) {

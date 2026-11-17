@@ -2,6 +2,8 @@
 #include "cli_command_gpio.h"
 #include <toolbox/cli/cli_ansi.h>
 
+#include <stm32wbxx.h>
+#include <board_config.h>
 #include <core/thread.h>
 #include <furi_hal.h>
 #include <furi_hal_info.h>
@@ -523,6 +525,93 @@ void cli_command_i2c(PipeSide* pipe, FuriString* args, void* context) {
     furi_hal_i2c_release(handle);
 }
 
+void cli_command_hw_diag(PipeSide* pipe, FuriString* args, void* context) {
+    UNUSED(pipe);
+    UNUSED(args);
+    UNUSED(context);
+
+    /* 1. STM32WB55 Reset Reason Flags */
+    uint32_t csr = RCC->CSR;
+    printf("[DIAG] RCC->CSR: 0x%08lX | Reset Flags: ", (unsigned long)csr);
+    if(csr & RCC_CSR_BORRSTF) printf("BOR(Brownout) ");
+    if(csr & RCC_CSR_OBLRSTF) printf("OBL(OptionByte) ");
+    if(csr & RCC_CSR_PINRSTF) printf("NRST_PIN ");
+    if(csr & RCC_CSR_SFTRSTF) printf("SW_RESET ");
+    if(csr & RCC_CSR_IWDGRSTF) printf("IWDG(Watchdog) ");
+    if(csr & RCC_CSR_WWDGRSTF) printf("WWDG ");
+    if(csr & RCC_CSR_LPWRRSTF) printf("LPWR ");
+    printf("\r\n");
+
+    uint32_t ins_per_us = furi_hal_cortex_instructions_per_microsecond();
+    if(ins_per_us == 0) ins_per_us = 64;
+
+    /* 2. Active I2C Power Bus Scan (I2C1: OLED 0x3C, PCF8574 0x20, INA219 0x40) */
+    printf("[DIAG] Scanning Power Bus (I2C1)...\r\n");
+    furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+    for(uint8_t addr = 0x08; addr < 0x78; addr++) {
+        uint32_t t_start = DWT->CYCCNT;
+        bool present = furi_hal_i2c_is_device_ready(&furi_hal_i2c_handle_power, (addr << 1), 5);
+        uint32_t us = (DWT->CYCCNT - t_start) / ins_per_us;
+        if(present) {
+            const char* role = "Unknown";
+            if(addr == 0x3C || addr == 0x3D)
+                role = "OLED (SSD1306/SH1106)";
+            else if(addr == 0x20)
+                role = "PCF8574 Keypad";
+            else if(addr == 0x38)
+                role = "PCF8574A Keypad";
+            else if(addr == 0x40 || addr == 0x41)
+                role = "INA219/INA226 Fuel Gauge";
+            printf("  -> Found 0x%02X [%s] ACK in %lu us\r\n", addr, role, (unsigned long)us);
+        }
+    }
+    furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+
+    /* 3. Active I2C External Bus Scan (I2C3: PN532 NFC) */
+    printf("[DIAG] Scanning External Bus (I2C3)...\r\n");
+    furi_hal_i2c_acquire(&furi_hal_i2c_bus_external);
+    for(uint8_t addr = 0x08; addr < 0x78; addr++) {
+        uint32_t t_start = DWT->CYCCNT;
+        bool present = furi_hal_i2c_is_device_ready(&furi_hal_i2c_bus_external, (addr << 1), 5);
+        uint32_t us = (DWT->CYCCNT - t_start) / ins_per_us;
+        if(present) {
+            const char* role = "Unknown";
+            if(addr == 0x24) role = "PN532 NFC Controller";
+            printf("  -> Found 0x%02X [%s] ACK in %lu us\r\n", addr, role, (unsigned long)us);
+        }
+    }
+    furi_hal_i2c_release(&furi_hal_i2c_bus_external);
+
+    /* 4. PCF8574 Keypad Port & INT Pin Status */
+    uint8_t pcf_state = 0xFF;
+    furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+    bool pcf_ok = furi_hal_i2c_rx(&furi_hal_i2c_handle_power, (0x20 << 1), &pcf_state, 1, 10);
+    if(!pcf_ok) {
+        pcf_ok = furi_hal_i2c_rx(&furi_hal_i2c_handle_power, (0x38 << 1), &pcf_state, 1, 10);
+    }
+    furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+    if(pcf_ok) {
+        bool int_pin_high = furi_hal_gpio_read(&gpio_pcf_int);
+        printf(
+            "[DIAG] PCF8574 Port: 0x%02X | INT(PB0): %s | Active: ",
+            pcf_state,
+            int_pin_high ? "HIGH(Idle)" : "LOW(Active)");
+        if(!(pcf_state & (1 << 0))) printf("UP ");
+        if(!(pcf_state & (1 << 1))) printf("DOWN ");
+        if(!(pcf_state & (1 << 2))) printf("LEFT ");
+        if(!(pcf_state & (1 << 3))) printf("RIGHT ");
+        if(!(pcf_state & (1 << 4))) printf("OK ");
+        if(!(pcf_state & (1 << 5))) printf("BACK ");
+        printf("\r\n");
+    } else {
+        printf("[DIAG] PCF8574 Expander: NOT RESPONDING\r\n");
+    }
+
+    /* 5. PN532 NFC IRQ Line Status */
+    bool nfc_irq_high = furi_hal_gpio_read(&gpio_nfc_irq_rfid_pull);
+    printf("[DIAG] PN532 IRQ(PA2): %s\r\n", nfc_irq_high ? "HIGH(Idle)" : "LOW(Ready)");
+}
+
 /**
  * Echoes any bytes it receives except ASCII ETX (0x03, Ctrl+C)
  */
@@ -607,6 +696,7 @@ CLI_COMMAND_INTERFACE(vibro, cli_command_vibro, CliCommandFlagDefault, 1024, CLI
 CLI_COMMAND_INTERFACE(led, cli_command_led, CliCommandFlagDefault, 1024, CLI_APPID);
 CLI_COMMAND_INTERFACE(gpio, cli_command_gpio, CliCommandFlagDefault, 1024, CLI_APPID);
 CLI_COMMAND_INTERFACE(i2c, cli_command_i2c, CliCommandFlagDefault, 1024, CLI_APPID);
+CLI_COMMAND_INTERFACE(hw_diag, cli_command_hw_diag, CliCommandFlagDefault, 1024, CLI_APPID);
 CLI_COMMAND_INTERFACE(clear, cli_command_clear, CliCommandFlagParallelSafe, 768, CLI_APPID);
 
 void cli_on_system_start(void) {
