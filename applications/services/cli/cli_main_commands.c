@@ -569,10 +569,10 @@ void cli_command_hw_diag(PipeSide* pipe, FuriString* args, void* context) {
 
     /* 3. Active I2C External Bus Scan (I2C3: PN532 NFC) */
     printf("[DIAG] Scanning External Bus (I2C3)...\r\n");
-    furi_hal_i2c_acquire(&furi_hal_i2c_bus_external);
+    furi_hal_i2c_acquire(&furi_hal_i2c_handle_external);
     for(uint8_t addr = 0x08; addr < 0x78; addr++) {
         uint32_t t_start = DWT->CYCCNT;
-        bool present = furi_hal_i2c_is_device_ready(&furi_hal_i2c_bus_external, (addr << 1), 5);
+        bool present = furi_hal_i2c_is_device_ready(&furi_hal_i2c_handle_external, (addr << 1), 5);
         uint32_t us = (DWT->CYCCNT - t_start) / ins_per_us;
         if(present) {
             const char* role = "Unknown";
@@ -580,7 +580,7 @@ void cli_command_hw_diag(PipeSide* pipe, FuriString* args, void* context) {
             printf("  -> Found 0x%02X [%s] ACK in %lu us\r\n", addr, role, (unsigned long)us);
         }
     }
-    furi_hal_i2c_release(&furi_hal_i2c_bus_external);
+    furi_hal_i2c_release(&furi_hal_i2c_handle_external);
 
     /* 4. PCF8574 Keypad Port & INT Pin Status */
     uint8_t pcf_state = 0xFF;

@@ -77,7 +77,7 @@ extern "C" {
 /* STM32WB55 HARDWARE PIN & BUS MAPPINGS                                      */
 /* ========================================================================== */
 #define BOARD_I2C_POWER_BUS    (&furi_hal_i2c_handle_power) /* I2C1: OLED, PCF8574, INA219 */
-#define BOARD_I2C_EXTERNAL_BUS (&furi_hal_i2c_bus_external) /* I2C3: PN532 NFC */
+#define BOARD_I2C_EXTERNAL_BUS (&furi_hal_i2c_handle_external) /* I2C3: PN532 NFC */
 
 /* Hardware interrupt lines */
 #define BOARD_PCF8574_INT_PIN (&gpio_pcf_int) /* PB0 (EXTI0, active-low) */
