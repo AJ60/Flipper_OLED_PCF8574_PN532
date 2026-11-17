@@ -209,10 +209,10 @@ int32_t input_srv(void* p) {
 
     bool pcf8574_available = furi_hal_pcf8574_init();
     if(!pcf8574_available) {
-        FURI_LOG_I(TAG, "PCF8574 expander not present on I2C1 bus - disabling expander polling");
+        FURI_LOG_W(TAG, "PCF8574 expander not detected at boot - will retry");
     } else {
         FURI_LOG_I(TAG, "PCF8574 interrupt mask: 0x%04X", pcf8574_int_mask);
-        furi_hal_pcf8574_configure_interrupts(pcf8574_int_mask);
+        furi_hal_pcf8574_configure_interrupts((uint8_t)pcf8574_int_mask);
 
         // Seed the cache with the current PCF8574 state to avoid spurious events.
         uint8_t tmp_state = 0;
@@ -244,8 +244,29 @@ int32_t input_srv(void* p) {
         bool is_changing = false;
 
 #ifdef USE_PCF8574
-        // Read PCF8574 state once per loop only if expander chip is physically present
-        if(pcf8574_available) {
+        if(!pcf8574_available) {
+            // Self-heal: retry expander initialization if it was late to power up
+            uint32_t now = furi_get_tick();
+            if((now - last_restore_tick) >= 500) {
+                last_restore_tick = now;
+                if(furi_hal_pcf8574_init()) {
+                    pcf8574_available = true;
+                    furi_hal_pcf8574_configure_interrupts((uint8_t)pcf8574_int_mask);
+                    furi_hal_pcf8574_attach_int(input_isr, (void*)thread_id);
+                    uint8_t tmp_state = 0;
+                    if(furi_hal_pcf8574_read_port(&tmp_state)) {
+                        g_pcf8574_gpio_state = (uint16_t)tmp_state | 0xFF00;
+                        for(size_t j = 0; j < input_pins_count; j++) {
+                            pin_states[j].state = GPIO_Read_PCF8574_BY_IDX(j);
+                            pin_states[j].debounce = pin_states[j].state ? INPUT_DEBOUNCE_TICKS :
+                                                                           0;
+                        }
+                    }
+                    FURI_LOG_I(TAG, "PCF8574 expander recovered and initialized");
+                }
+            }
+        } else {
+            // Read PCF8574 state once per loop only if expander chip is physically present
             uint8_t new_state = 0;
             if(furi_hal_pcf8574_read_port(&new_state)) {
                 uint16_t cached_val = (uint16_t)new_state | 0xFF00;
@@ -261,7 +282,7 @@ int32_t input_srv(void* p) {
                                                             INPUT_PCF8574_RESTORE_PERIOD_MS;
             if((now - last_restore_tick) >= restore_period) {
                 last_restore_tick = now;
-                furi_hal_pcf8574_check_and_restore(pcf8574_int_mask);
+                furi_hal_pcf8574_check_and_restore((uint8_t)pcf8574_int_mask);
             }
         }
 #endif

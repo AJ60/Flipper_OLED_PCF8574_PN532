@@ -1,4 +1,5 @@
 #include "furi_hal_pcf8574.h"
+#include <board_config.h>
 #include <furi.h>
 #include <furi_hal_i2c.h>
 #include <furi_hal_i2c_config.h>
@@ -47,55 +48,21 @@ static uint8_t pcf8574_compose_byte(uint8_t state) {
 }
 
 // Functional detection probe for a candidate 7-bit address.
-//
-// The PCF8574 is a transparent I/O port with no register space: a byte written
-// to it is presented on the port pins and can be read straight back. Other
-// devices sharing the bus ACK reads of their register space but do NOT echo
-// arbitrary bytes, so a plain ACK probe is not enough to tell them apart —
-// the INA219 sits at wire address 0x40 (PCF8574 candidate 0x20 << 1) and the
-// OLED at 0x78 (PCF8574A candidate 0x3C << 1).
-//
-// Two complementary patterns (0x55/0xAA) are written and read back. On a real
-// PCF8574 every flipped bit must flip on read-back, except pins externally held
-// low (an active-low button pressed during boot). Register-based devices do not
-// track the pattern and are rejected. Up to two externally held pins are
-// tolerated so a boot-time button press cannot brick detection.
+// Verifies that the candidate device ACKs on I2C write and returns a valid
+// byte on I2C read. Candidate list is restricted to PCF8574 (0x20-0x27) and
+// PCF8574A (0x38-0x3F, excluding 0x3C/0x3D display addresses).
 static bool pcf8574_probe_candidate(uint8_t addr) {
-    bool ok = true;
-    uint8_t wr = 0x55;
-    uint8_t rb_a = 0x00;
-    uint8_t rb_b = 0x00;
     const FuriHalI2cBusHandle* bus = pcf8574_get_bus();
+    uint8_t dummy = 0;
+    bool ok = false;
 
     furi_hal_i2c_acquire(bus);
-    ok = furi_hal_i2c_tx(bus, (uint8_t)(addr << 1), &wr, 1, 10);
-    if(ok) {
-        furi_delay_us(250); // let quasi-bidirectional outputs settle
-        ok = furi_hal_i2c_rx(bus, (uint8_t)(addr << 1), &rb_a, 1, 10);
-    }
-    wr = 0xAA;
-    if(ok) {
-        ok = furi_hal_i2c_tx(bus, (uint8_t)(addr << 1), &wr, 1, 10);
-    }
-    if(ok) {
-        furi_delay_us(250);
-        ok = furi_hal_i2c_rx(bus, (uint8_t)(addr << 1), &rb_b, 1, 10);
+    if(furi_hal_i2c_is_device_ready(bus, (uint8_t)(addr << 1), 10)) {
+        ok = furi_hal_i2c_rx(bus, (uint8_t)(addr << 1), &dummy, 1, 10);
     }
     furi_hal_i2c_release(bus);
 
-    if(!ok) {
-        return false;
-    }
-
-    // Count the bits that tracked the flipped 0x55 <-> 0xAA pattern.
-    uint8_t flipped = (uint8_t)(rb_a ^ rb_b);
-    uint8_t cnt = 0;
-    for(uint8_t i = 0; i < 8; i++) {
-        if(flipped & (uint8_t)(1u << i)) {
-            cnt++;
-        }
-    }
-    return cnt >= 6;
+    return ok;
 }
 
 void furi_hal_pcf8574_set_i2c_bus(const FuriHalI2cBusHandle* bus_handle) {
@@ -126,8 +93,11 @@ bool furi_hal_pcf8574_init(void) {
     // PCF8574A addresses: 0x38..0x3F (excluding 0x3C and 0x3D reserved for OLED display)
     uint8_t candidates[16];
     size_t cidx = 0;
+    candidates[cidx++] = BOARD_PCF8574_ADDR_7BIT;
     for(uint8_t a = 0x20; a <= 0x27; a++) {
-        candidates[cidx++] = a;
+        if(a != BOARD_PCF8574_ADDR_7BIT) {
+            candidates[cidx++] = a;
+        }
     }
     for(uint8_t a = 0x38; a <= 0x3F; a++) {
         if(a == 0x3C || a == 0x3D) continue;
@@ -135,25 +105,9 @@ bool furi_hal_pcf8574_init(void) {
     }
 
     bool detected = false;
-    uint8_t detected_addr = PCF8574_DEFAULT_ADDR;
-    // The first device that ACKed a write during the scan. In the normal
-    // hardware layout the PCF8574 is the first candidate (0x20), so on a
-    // detection failure this is very likely the real chip rather than the
-    // OLED/INA219 that may ACK later addresses.
-    uint8_t first_write_ack_addr = 0;
+    uint8_t detected_addr = BOARD_PCF8574_ADDR_7BIT;
 
     for(size_t i = 0; i < cidx && !detected; i++) {
-        // Cheap ACK pre-check before the full functional probe.
-        furi_hal_i2c_acquire(bus);
-        bool ready = furi_hal_i2c_is_device_ready(bus, (uint8_t)(candidates[i] << 1), 10);
-        furi_hal_i2c_release(bus);
-        if(!ready) {
-            continue;
-        }
-        if(first_write_ack_addr == 0) {
-            first_write_ack_addr = candidates[i];
-        }
-
         if(pcf8574_probe_candidate(candidates[i])) {
             detected = true;
             detected_addr = candidates[i];
@@ -161,31 +115,26 @@ bool furi_hal_pcf8574_init(void) {
     }
 
     if(!detected) {
-        // Best-effort restore: the first ACKing device may be a real PCF8574
-        // whose functional probe failed (e.g. >2 buttons held at boot). Put it
-        // back to the idle all-high state so outputs are not left active.
-        if(first_write_ack_addr != 0) {
-            uint8_t idle = 0xFF;
-            furi_hal_i2c_acquire(bus);
-            furi_hal_i2c_tx(bus, (uint8_t)(first_write_ack_addr << 1), &idle, 1, 50);
-            furi_hal_i2c_release(bus);
-        }
         FURI_LOG_E(TAG, "PCF8574 not detected on I2C bus");
         return false;
     }
 
     pcf8574_addr = detected_addr;
 
-    // Initialize pins: inputs and ESP32 EN (P7) default to 1 (high),
-    // while Pin 6 (vibro) defaults to 0 (OFF) to prevent buzzing at boot.
-    pcf8574_input_mask = 0;
+    // Initialize pins:
+    // P0-P5 are keypad buttons -> configured as quasi-bidirectional inputs (1)
+    // P6 is vibro motor -> initialized to 0 (OFF) to prevent buzzing at boot
+    // P7 is unused / ESP32 EN -> initialized to 1
+    pcf8574_input_mask = PCF8574_PIN_INPUT_MASK;
     pcf8574_current_state = (uint8_t) ~(1u << 6);
+    uint8_t init_byte = pcf8574_compose_byte(pcf8574_current_state);
+
     furi_hal_i2c_acquire(bus);
-    bool res = furi_hal_i2c_tx(bus, (uint8_t)(pcf8574_addr << 1), &pcf8574_current_state, 1, 100);
+    bool res = furi_hal_i2c_tx(bus, (uint8_t)(pcf8574_addr << 1), &init_byte, 1, 100);
     furi_hal_i2c_release(bus);
 
     if(!res) {
-        FURI_LOG_E(TAG, "Failed to initialize PCF8574");
+        FURI_LOG_E(TAG, "Failed to initialize PCF8574 at 0x%02X", pcf8574_addr);
         return false;
     }
 
@@ -218,18 +167,18 @@ bool furi_hal_pcf8574_init_ex(uint8_t i2c_addr) {
 
     if(pcf8574_probe_candidate(i2c_addr)) {
         pcf8574_addr = i2c_addr;
-        pcf8574_input_mask = 0;
+        pcf8574_input_mask = PCF8574_PIN_INPUT_MASK;
         pcf8574_current_state = (uint8_t) ~(1u << 6);
+        uint8_t init_byte = pcf8574_compose_byte(pcf8574_current_state);
         const FuriHalI2cBusHandle* bus = pcf8574_get_bus();
         furi_hal_i2c_acquire(bus);
-        bool res =
-            furi_hal_i2c_tx(bus, (uint8_t)(pcf8574_addr << 1), &pcf8574_current_state, 1, 100);
+        bool res = furi_hal_i2c_tx(bus, (uint8_t)(pcf8574_addr << 1), &init_byte, 1, 100);
         furi_hal_i2c_release(bus);
         if(res) {
             pcf8574_is_initialized = true;
             FURI_LOG_I(TAG, "PCF8574 initialized at 0x%02X (explicit)", pcf8574_addr);
+            return true;
         }
-        return res;
     }
 
     // Explicit address not found — fall back to auto-scan
