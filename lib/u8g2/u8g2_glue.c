@@ -144,65 +144,19 @@ uint8_t u8g2_gpio_and_delay_stm32(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, vo
  * 
  * Performance: ~4x faster than software I2C bit-banging
  */
-#define OLED_I2C_TIMEOUT_MS     15U
-#define OLED_I2C_CHUNK_CAPACITY 129U /* 1 Control Byte (0x00/0x40) + 128 Page Bytes */
-
-static bool u8g2_oled_flush_chunk(u8x8_t* u8x8, uint8_t* buf, uint16_t* len, uint8_t ctrl_byte) {
-    if(*len <= 1) {
-        *len = 0;
-        return true;
-    }
-    bool ok = furi_hal_i2c_tx(
-        &furi_hal_i2c_handle_power, u8x8_GetI2CAddress(u8x8), buf, *len, OLED_I2C_TIMEOUT_MS);
-    if(!ok) {
-        *len = 0;
-        if(s_display_is_present) {
-            s_display_is_present = false;
-            display_needs_reinit = true;
-        }
-        return false;
-    }
-    buf[0] = ctrl_byte;
-    *len = 1;
-    return true;
-}
-
-/**
- * Hardware I2C byte callback for u8g2 library with SSD1306 OLED
- * 
- * Non-blocking chunked streaming prevents buffer truncation and eliminates
- * I2C bus lockup on disconnected or wedged displays.
- */
 uint8_t u8x8_byte_hw_i2c_stm32(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
-    static uint8_t buffer[OLED_I2C_CHUNK_CAPACITY];
+    static uint8_t buffer[512]; // 512 bytes prevents truncation of full-row draws and init sequences
     static uint16_t buf_idx = 0;
-    static uint8_t ctrl_byte = 0;
     static bool s_bus_acquired = false;
 
     switch(msg) {
     case U8X8_MSG_BYTE_SEND: {
-        if(!s_bus_acquired) return 0;
         uint8_t* data = (uint8_t*)arg_ptr;
-        size_t remaining = arg_int;
-
-        while(remaining > 0) {
-            if(buf_idx == 0) {
-                ctrl_byte = *data;
-            }
-            size_t space = OLED_I2C_CHUNK_CAPACITY - buf_idx;
-            size_t copy_len = (remaining < space) ? remaining : space;
-
-            memcpy(&buffer[buf_idx], data, copy_len);
-            buf_idx += copy_len;
-            data += copy_len;
-            remaining -= copy_len;
-
-            if(buf_idx == OLED_I2C_CHUNK_CAPACITY) {
-                if(!u8g2_oled_flush_chunk(u8x8, buffer, &buf_idx, ctrl_byte)) {
-                    furi_hal_i2c_release(&furi_hal_i2c_handle_power);
-                    s_bus_acquired = false;
-                    return 0;
-                }
+        for(uint8_t i = 0; i < arg_int; i++) {
+            if(buf_idx < sizeof(buffer)) {
+                buffer[buf_idx++] = data[i];
+            } else {
+                break;
             }
         }
         break;
@@ -227,18 +181,31 @@ uint8_t u8x8_byte_hw_i2c_stm32(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void*
             return 1;
         }
         s_bus_acquired = false;
-        if(s_display_is_present && buf_idx > 0) {
-            if(buf_idx > 1 || (buf_idx == 1 && ctrl_byte == 0x00)) {
-                bool ok = furi_hal_i2c_tx(
-                    &furi_hal_i2c_handle_power,
-                    u8x8_GetI2CAddress(u8x8),
-                    buffer,
-                    buf_idx,
-                    OLED_I2C_TIMEOUT_MS);
-                if(!ok && s_display_is_present) {
+        if(!s_display_is_present) {
+            furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+            buf_idx = 0;
+            return 1;
+        }
+        // Send accumulated buffer via hardware I2C as ONE transaction
+        if(buf_idx > 0) {
+            bool success = false;
+            for(int retry = 0; retry < 3; retry++) {
+                success = furi_hal_i2c_tx(
+                    &furi_hal_i2c_handle_power, u8x8_GetI2CAddress(u8x8), buffer, buf_idx, 100);
+                if(success) {
+                    break;
+                }
+                furi_delay_ms(1);
+            }
+            if(!success) {
+                // On transient I2C contention, safely release bus, reset index, and flag reinit
+                buf_idx = 0;
+                furi_hal_i2c_release(&furi_hal_i2c_handle_power);
+                if(s_display_is_present) {
                     s_display_is_present = false;
                     display_needs_reinit = true;
                 }
+                return 0;
             }
         }
         buf_idx = 0;
