@@ -24,9 +24,9 @@
 #define INPUT_LONG_PRESS_COUNTS   5
 #define INPUT_THREAD_FLAG_ISR     0x00000001
 
-// Periodic health-check interval for expander self-healing while idle.
-// Hardware interrupt pin (PB0 / EXTI0) handles instantaneous wake on key events.
-#define INPUT_IDLE_WAIT_TICKS           furi_ms_to_ticks(250)
+// Wake the input thread frequently even without an interrupt. This ensures button presses
+// work with zero noticeable lag even on boards without the PB0 interrupt pin connected.
+#define INPUT_IDLE_WAIT_TICKS           20
 // How often to verify/restore the PCF8574 configuration while idle. Kept long because
 // the probe touches the shared power I2C bus; doing it too often starves other
 // consumers (battery monitor) and hurts responsiveness under heavy SPI load.
@@ -155,8 +155,8 @@ int32_t input_srv(void* p) {
     UNUSED(p);
 
     const FuriThreadId thread_id = furi_thread_get_current_id();
-    // Elevate priority above GuiService and running FAPs while avoiding starvation of kernel tasks
-    furi_thread_set_current_priority(FuriThreadPriorityHigh);
+    // Elevate priority above GuiService and running FAPs to eliminate tick-slicing latency
+    furi_thread_set_current_priority(FuriThreadPriorityHighest);
     FuriPubSub* event_pubsub = furi_pubsub_alloc();
     FuriPubSub* ascii_pubsub = furi_pubsub_alloc();
     uint32_t counter = 1;
@@ -234,7 +234,6 @@ int32_t input_srv(void* p) {
 #ifdef USE_PCF8574
     uint32_t last_restore_tick = furi_get_tick();
 #endif
-    uint32_t flags = INPUT_THREAD_FLAG_ISR;
 
     while(1) {
         if(furi_hal_power_is_shutdown()) {
@@ -245,26 +244,24 @@ int32_t input_srv(void* p) {
         bool is_changing = false;
 
 #ifdef USE_PCF8574
-        // Read PCF8574 state only when an interrupt fired, buttons are debouncing,
-        // or during the periodic self-heal check — eliminating idle I2C bus congestion.
+        // Read PCF8574 state once per loop only if expander chip is physically present
         if(pcf8574_available) {
+            uint8_t new_state = 0;
+            if(furi_hal_pcf8574_read_port(&new_state)) {
+                uint16_t cached_val = (uint16_t)new_state | 0xFF00;
+                g_pcf8574_gpio_state = cached_val;
+            }
+            // Self-heal: re-assert expander config/output state at a bounded rate.
+            // Covers (a) a transient I2C read failure and (b) a silent expander
+            // reset while the input thread is in the tight 1 ms debounce loop
+            // (which previously deferred recovery to the next idle wait).
+            // Rate-limited so a wedged bus is never hammered with writes.
             uint32_t now = furi_get_tick();
             uint32_t restore_period = display_is_sleeping ? 30000 :
                                                             INPUT_PCF8574_RESTORE_PERIOD_MS;
-            bool should_restore = (now - last_restore_tick) >= restore_period;
-            bool should_read = is_changing || (flags & INPUT_THREAD_FLAG_ISR) || should_restore;
-
-            if(should_restore) {
+            if((now - last_restore_tick) >= restore_period) {
                 last_restore_tick = now;
                 furi_hal_pcf8574_check_and_restore(pcf8574_int_mask);
-            }
-
-            if(should_read) {
-                uint8_t new_state = 0;
-                if(furi_hal_pcf8574_read_port(&new_state)) {
-                    uint16_t cached_val = (uint16_t)new_state | 0xFF00;
-                    g_pcf8574_gpio_state = cached_val;
-                }
             }
         }
 #endif
@@ -366,14 +363,12 @@ int32_t input_srv(void* p) {
 
         if(is_changing) {
             furi_delay_ms(1);
-            flags = 0;
         } else {
             // Wait for an interrupt, but wake periodically so we can self-heal a
             // silently reset PCF8574 that would otherwise never raise INT again.
             // FuriFlagWaitAny clears matched flags on return, so we must NOT
             // clear again afterwards or we could drop an INT raised in between.
-            flags = furi_thread_flags_wait(
-                INPUT_THREAD_FLAG_ISR, FuriFlagWaitAny, INPUT_IDLE_WAIT_TICKS);
+            furi_thread_flags_wait(INPUT_THREAD_FLAG_ISR, FuriFlagWaitAny, INPUT_IDLE_WAIT_TICKS);
         }
     }
 

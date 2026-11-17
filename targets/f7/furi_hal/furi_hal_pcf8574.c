@@ -70,7 +70,7 @@ static bool pcf8574_probe_candidate(uint8_t addr) {
     furi_hal_i2c_acquire(bus);
     ok = furi_hal_i2c_tx(bus, (uint8_t)(addr << 1), &wr, 1, 10);
     if(ok) {
-        furi_delay_us(50); // let quasi-bidirectional outputs settle
+        furi_delay_us(250); // let quasi-bidirectional outputs settle
         ok = furi_hal_i2c_rx(bus, (uint8_t)(addr << 1), &rb_a, 1, 10);
     }
     wr = 0xAA;
@@ -78,7 +78,7 @@ static bool pcf8574_probe_candidate(uint8_t addr) {
         ok = furi_hal_i2c_tx(bus, (uint8_t)(addr << 1), &wr, 1, 10);
     }
     if(ok) {
-        furi_delay_us(50);
+        furi_delay_us(250);
         ok = furi_hal_i2c_rx(bus, (uint8_t)(addr << 1), &rb_b, 1, 10);
     }
     furi_hal_i2c_release(bus);
@@ -123,13 +123,14 @@ bool furi_hal_pcf8574_init(void) {
     const FuriHalI2cBusHandle* bus = pcf8574_get_bus();
 
     // PCF8574 addresses: 0x20..0x27
-    // PCF8574A addresses: 0x38..0x3F
+    // PCF8574A addresses: 0x38..0x3F (excluding 0x3C and 0x3D reserved for OLED display)
     uint8_t candidates[16];
     size_t cidx = 0;
     for(uint8_t a = 0x20; a <= 0x27; a++) {
         candidates[cidx++] = a;
     }
     for(uint8_t a = 0x38; a <= 0x3F; a++) {
+        if(a == 0x3C || a == 0x3D) continue;
         candidates[cidx++] = a;
     }
 
@@ -144,7 +145,7 @@ bool furi_hal_pcf8574_init(void) {
     for(size_t i = 0; i < cidx && !detected; i++) {
         // Cheap ACK pre-check before the full functional probe.
         furi_hal_i2c_acquire(bus);
-        bool ready = furi_hal_i2c_is_device_ready(bus, (uint8_t)(candidates[i] << 1), 2);
+        bool ready = furi_hal_i2c_is_device_ready(bus, (uint8_t)(candidates[i] << 1), 10);
         furi_hal_i2c_release(bus);
         if(!ready) {
             continue;

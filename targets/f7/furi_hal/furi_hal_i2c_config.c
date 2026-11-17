@@ -87,9 +87,9 @@ void furi_hal_i2c_bus_handle_power_event(
         furi_hal_gpio_write(&gpio_i2c_1_sda, 1);
         furi_hal_gpio_write(&gpio_i2c_1_scl, 1);
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_sda, GpioModeAnalog, GpioPullNo, GpioSpeedLow, GpioAltFnUnused);
+            &gpio_i2c_1_sda, GpioModeInput, GpioPullUp, GpioSpeedLow, GpioAltFnUnused);
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_scl, GpioModeAnalog, GpioPullNo, GpioSpeedLow, GpioAltFnUnused);
+            &gpio_i2c_1_scl, GpioModeInput, GpioPullUp, GpioSpeedLow, GpioAltFnUnused);
     }
 }
 

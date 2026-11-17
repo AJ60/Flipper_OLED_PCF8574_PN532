@@ -214,18 +214,7 @@ static void furi_hal_i2c_recover_bus(const FuriHalI2cBusHandle* handle) {
         return;
     }
 
-    // Always reset the peripheral state machine to clear BERR/ARLO/OVR errors.
-    LL_I2C_Disable(handle->bus->i2c);
-    LL_I2C_Enable(handle->bus->i2c);
-
-    // Only perform the physical pin-toggling sequence if lines are actually stuck low.
-    bool sda_low = !furi_hal_gpio_read(sda_pin);
-    bool scl_low = !furi_hal_gpio_read(scl_pin);
-    if(!sda_low && !scl_low) {
-        return;
-    }
-
-    // 1. Disable I2C peripheral again for GPIO configuration
+    // 1. Disable I2C peripheral to take full control of GPIOs and clear peripheral state
     LL_I2C_Disable(handle->bus->i2c);
 
     // 2. Configure SCL and SDA as GPIO open-drain outputs with pull-up
@@ -237,23 +226,21 @@ static void furi_hal_i2c_recover_bus(const FuriHalI2cBusHandle* handle) {
     // Give it a moment to pull up
     furi_hal_cortex_delay_us(10);
 
-    // 3. If SDA is low, toggle SCL up to 9 times to free stuck slave
-    if(!furi_hal_gpio_read(sda_pin)) {
-        for(int i = 0; i < 9; i++) {
-            furi_hal_gpio_write(scl_pin, false);
-            furi_hal_cortex_delay_us(5);
-            furi_hal_gpio_write(scl_pin, true);
-            furi_hal_cortex_delay_us(5);
-            if(furi_hal_gpio_read(sda_pin)) {
-                break;
-            }
+    // 3. Clock SCL 9 times to unwedge any hung slave (release SDA)
+    for(int i = 0; i < 9; i++) {
+        furi_hal_gpio_write(scl_pin, false);
+        furi_hal_cortex_delay_us(5);
+        furi_hal_gpio_write(scl_pin, true);
+        furi_hal_cortex_delay_us(5);
+        if(furi_hal_gpio_read(sda_pin)) {
+            break;
         }
     }
 
-    // 4. Generate a STOP condition (SDA goes low while SCL is high, then SDA goes high)
-    furi_hal_gpio_write(sda_pin, false);
-    furi_hal_cortex_delay_us(5);
+    // 4. Generate a clean I2C STOP condition (SDA low while SCL low, then SCL high, then SDA high)
     furi_hal_gpio_write(scl_pin, false);
+    furi_hal_cortex_delay_us(5);
+    furi_hal_gpio_write(sda_pin, false);
     furi_hal_cortex_delay_us(5);
     furi_hal_gpio_write(scl_pin, true);
     furi_hal_cortex_delay_us(5);
@@ -385,7 +372,11 @@ bool furi_hal_i2c_is_device_ready(
     FuriHalCortexTimer timer = furi_hal_cortex_timer_get(timeout * 1000);
 
     if(!furi_hal_i2c_wait_for_idle(handle->bus->i2c, FuriHalI2cBeginStart, timer)) {
-        return false;
+        furi_hal_i2c_recover_bus(handle);
+        timer = furi_hal_cortex_timer_get(timeout * 1000);
+        if(!furi_hal_i2c_wait_for_idle(handle->bus->i2c, FuriHalI2cBeginStart, timer)) {
+            return false;
+        }
     }
 
     LL_I2C_HandleTransfer(
@@ -397,6 +388,7 @@ bool furi_hal_i2c_is_device_ready(
         LL_I2C_GENERATE_START_WRITE);
 
     if(!furi_hal_i2c_wait_for_end(handle->bus->i2c, FuriHalI2cEndStop, timer)) {
+        furi_hal_i2c_recover_bus(handle);
         return false;
     }
 
