@@ -147,3 +147,12 @@ App(
     requires=["cli"],
     sources=["cli_main_commands.c"],
 )
+
+App(
+    appid="cli_hw_diag",
+    targets=["f7"],
+    apptype=DIYAppType.PLUGIN,
+    entry_point="cli_hw_diag_ep",
+    requires=["cli"],
+    sources=["cli_main_commands.c"],
+)
