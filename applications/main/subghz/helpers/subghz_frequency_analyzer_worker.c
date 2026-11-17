@@ -279,8 +279,8 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
             frequency_rssi.frequency_coarse,
             (double)rssi_min);
 
-        float rssi_avg_floor =
-            (rssi_avg_samples > 0) ? (rssi_avg / (float)rssi_avg_samples) : -127.0f;
+        float rssi_avg_floor = (rssi_avg_samples > 0) ? (rssi_avg / (float)rssi_avg_samples) :
+                                                        -127.0f;
         // Require signal to exceed absolute trigger level AND stand out at least 5.5 dB above the band average noise floor
         bool coarse_peak_detected = (frequency_rssi.rssi_coarse > instance->trigger_level) &&
                                     (frequency_rssi.rssi_coarse >= rssi_avg_floor + 5.5f);
@@ -294,8 +294,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
                 i < frequency_rssi.frequency_coarse + 300000;
                 i += 20000) {
                 if(!instance->worker_running) break;
-                if(furi_hal_subghz_is_frequency_valid(i) &&
-                   (i < 311900000 || i > 312100000)) {
+                if(furi_hal_subghz_is_frequency_valid(i) && (i < 311900000 || i > 312100000)) {
                     furi_hal_spi_acquire(spi_handle);
                     cc1101_switch_to_idle(spi_handle);
                     frequency = cc1101_set_frequency(spi_handle, i);
@@ -345,8 +344,7 @@ static int32_t subghz_frequency_analyzer_worker_thread(void* context) {
                     true);
             }
         } else if( // Deliver results coarse
-            coarse_peak_detected &&
-            (instance->sample_hold_counter < 10)) {
+            coarse_peak_detected && (instance->sample_hold_counter < 10)) {
             FURI_LOG_D(
                 TAG,
                 "~:%lu:%f",

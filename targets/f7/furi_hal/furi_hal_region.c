@@ -143,7 +143,8 @@ static void furi_hal_region_init_band_tokens(FuriHalRegion* region) {
     for(size_t i = 0; i < region->bands_count; i++) {
         FuriHalRegionBand* b = &region->bands[i];
         b->tokens_ms = (b->duty_cycle == 0 || b->duty_cycle >= 100) ?
-            UINT32_MAX : ((b->duty_cycle * 3600000UL) / 100) * 1000;
+                           UINT32_MAX :
+                           ((b->duty_cycle * 3600000UL) / 100) * 1000;
         b->last_update_tick = now;
         b->last_tx_tick = 0;
     }

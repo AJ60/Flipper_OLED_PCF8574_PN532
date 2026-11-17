@@ -36,9 +36,14 @@ View* desktop_main_get_view(DesktopMainView* main_view) {
 #include <furi_hal_vibro.h>
 
 static const InputKey konami_sequence[] = {
-    InputKeyUp, InputKeyUp, InputKeyDown, InputKeyDown,
-    InputKeyLeft, InputKeyRight, InputKeyLeft, InputKeyRight
-};
+    InputKeyUp,
+    InputKeyUp,
+    InputKeyDown,
+    InputKeyDown,
+    InputKeyLeft,
+    InputKeyRight,
+    InputKeyLeft,
+    InputKeyRight};
 static uint8_t konami_step = 0;
 
 bool desktop_main_input_callback(InputEvent* event, void* context) {

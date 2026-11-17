@@ -46,7 +46,8 @@ void furi_hal_pwm_start(FuriHalPwmOutputId channel, uint32_t freq, uint8_t duty)
         }
 
         if(furi_hal_bus_is_enabled(FuriHalBusTIM17)) {
-            FURI_LOG_E(TAG, "TIM17 bus in use (NFC or external driver active), cannot start PWM on PA7");
+            FURI_LOG_E(
+                TAG, "TIM17 bus in use (NFC or external driver active), cannot start PWM on PA7");
             return;
         }
 

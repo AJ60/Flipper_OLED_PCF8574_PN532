@@ -35,7 +35,6 @@ static bool ina_read_reg16(uint8_t reg, uint16_t* out) {
     return furi_hal_i2c_read_reg_16(handle, addr8, reg, out, 5);
 }
 
-
 bool furi_hal_ina219_init(void) {
     s_detected = false;
 

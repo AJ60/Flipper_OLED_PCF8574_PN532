@@ -14,7 +14,7 @@ Thank you for your interest in contributing! This project is a DIY hardware firm
 
 ### Prerequisites
 
-- **Hardware**: WeAct STM32WB55CGU6 development board wired as described in the [README](ReadMe.md)
+- **Hardware**: WeAct STM32WB55CGU6 development board wired as described in the [README](README.md)
 - **OS**: Linux, macOS, or Windows (with WSL or Git Bash recommended for FBT)
 - **Python**: 3.8+
 - **Toolchain**: `gcc-arm-none-eabi`, `scons`, `protobuf`, `grpcio-tools`

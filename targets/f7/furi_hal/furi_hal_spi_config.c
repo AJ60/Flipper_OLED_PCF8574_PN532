@@ -299,23 +299,11 @@ inline static void furi_hal_spi_bus_generic_handle_event_callback(
         LL_SPI_Enable(handle->bus->spi);
 
         furi_hal_gpio_init_ex(
-            handle->miso,
-            GpioModeAltFunctionPushPull,
-            GpioPullNo,
-            GpioSpeedMedium,
-            GpioAltFn5SPI1);
+            handle->miso, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedMedium, GpioAltFn5SPI1);
         furi_hal_gpio_init_ex(
-            handle->mosi,
-            GpioModeAltFunctionPushPull,
-            GpioPullNo,
-            GpioSpeedMedium,
-            GpioAltFn5SPI1);
+            handle->mosi, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedMedium, GpioAltFn5SPI1);
         furi_hal_gpio_init_ex(
-            handle->sck,
-            GpioModeAltFunctionPushPull,
-            GpioPullNo,
-            GpioSpeedMedium,
-            GpioAltFn5SPI1);
+            handle->sck, GpioModeAltFunctionPushPull, GpioPullNo, GpioSpeedMedium, GpioAltFn5SPI1);
 
         //furi_hal_gpio_write(handle->cs, false);
     } else if(event == FuriHalSpiBusHandleEventDeactivate) {

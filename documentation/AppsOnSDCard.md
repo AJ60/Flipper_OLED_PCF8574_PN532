@@ -18,7 +18,7 @@ FAPs are created and developed the same way as internal apps that are part of th
 To build your app as a FAP, create a folder with your app's source code in `applications_user`, then write its code the way you'd do when creating a regular built-in app. Then configure its `application.fam` manifest, and set its `apptype` to `DIYAppType.EXTERNAL`. See [Flipper App Manifests](AppManifests.md) for more details.
 
 - To build your app, run `./fbt fap_{APPID}`, where APPID is your app's ID in its manifest.
-- To build your app and upload it over USB to run on Flipper, use `./fbt launch APPSRC=applications_user/path/to/app`. This command is configured in the default [VS Code profile](../.vscode/ReadMe.md) as a "Launch App on Flipper" build action (Ctrl+Shift+B menu).
+- To build your app and upload it over USB to run on Flipper, use `./fbt launch APPSRC=applications_user/path/to/app`. This command is configured in the default [VS Code profile](../.vscode/README.md) as a "Launch App on Flipper" build action (Ctrl+Shift+B menu).
 - To build an app without uploading it to Flipper, use `./fbt build APPSRC=applications_user/path/to/app`. This command is also available in VSCode configuration as "Build App".
 - To build all FAPs, run `./fbt faps` or `./fbt fap_dist`.
 
@@ -30,7 +30,7 @@ To use that feature, put your images in a subfolder inside your app's folder, th
 
 To use these assets in your app, put `#include "{APPID}_icons.h"` in your app's source code, where `{APPID}` is the `appid` value field from your app's manifest. Then you can use all icons from your app's assets the same way as if they were a part of `assets_icons.h` of the main firmware.
 
-Images and animated icons should follow the same [naming convention](../assets/ReadMe.md) as those from the main firmware.
+Images and animated icons should follow the same [naming convention](../assets/README.md) as those from the main firmware.
 
 ## Debugging FAPs
 

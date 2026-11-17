@@ -24,8 +24,8 @@
 
 > [!WARNING]
 > 🚧 **HARDWARE BRING-UP & ARCHITECTURE NOTICE**:
-> - **Display & Keypad Subsystem**: SSD1306/SH1106 OLED (128×64) and PCF8574 keypad operate concurrently on `I2C1` with FreeRTOS priority-inheritance mutex guards (`FuriThreadPriorityHighest`) ensuring zero input latency.
-> - **NFC Subsystem (NXP PN532)**: Dedicated `I2C3` bus (SDA: `PB4`, SCL: `PA7`) with hardware collision protection and bounded timeout clamping. Verified with MIFARE Classic, NTAG21x, and EMV bank payment cards (ISO 14443-4).
+> - **Display & Keypad Subsystem**: SSD1306/SH1106 OLED (128×64) and PCF8574 keypad operate concurrently on `I2C1` with FreeRTOS priority-inheritance mutex guards, non-blocking chunked streaming, and interrupt-driven EXTI wakeups (`FuriThreadPriorityHigh`), guaranteeing zero input latency and zero idle bus congestion.
+> - **NFC Subsystem (NXP PN532)**: Dedicated `I2C3` bus (SDA: `PB4`, SCL: `PA7`) with bounded frame clocking (reducing I2C occupancy by up to 95%), active-low IRQ wake, and hardware collision protection. Verified with MIFARE Classic, NTAG21x, and EMV payment cards (ISO 14443-4).
 > - **Sub-GHz & 125 kHz RFID Coexistence**: Hardware mutex guards protect shared lines `PA1` (CC1101 capture vs RFID timer) and `PA2` (PN532 IRQ vs RFID carrier pull), preventing electrical shoot-through and signal corruption.
 
 

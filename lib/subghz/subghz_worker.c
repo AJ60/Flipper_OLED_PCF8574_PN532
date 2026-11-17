@@ -50,8 +50,7 @@ static int32_t subghz_worker_thread_callback(void* context) {
 
     LevelDuration batch[SUBGHZ_WORKER_BATCH_SIZE];
     while(instance->running) {
-        size_t ret = furi_stream_buffer_receive(
-            instance->stream, batch, sizeof(batch), 10);
+        size_t ret = furi_stream_buffer_receive(instance->stream, batch, sizeof(batch), 10);
         size_t count = ret / sizeof(LevelDuration);
         for(size_t i = 0; i < count; i++) {
             LevelDuration level_duration = batch[i];

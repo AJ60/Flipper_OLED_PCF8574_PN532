@@ -131,7 +131,8 @@ bool furi_hal_power_is_shutdown_requested(void) {
             // Critical undervoltage emergency cutoff (3.00V) -> protect cell from deep discharge damage
             if(v_oc <= 3.00f || v <= 2.95f) {
                 if(++undervoltage_count >= 3) {
-                    FURI_LOG_E(TAG, "Emergency: Battery critical undervoltage (%.2f V)!", (double)v_oc);
+                    FURI_LOG_E(
+                        TAG, "Emergency: Battery critical undervoltage (%.2f V)!", (double)v_oc);
                     return true;
                 }
             } else {
@@ -417,7 +418,8 @@ void furi_hal_power_shutdown(void) {
     // 1. Put external OLED display into sleep mode (SSD1306 Display OFF 0xAE)
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
     uint8_t oled_off_cmd[] = {0x00, 0xAE};
-    furi_hal_i2c_tx(&furi_hal_i2c_handle_power, (0x3C << 1), oled_off_cmd, sizeof(oled_off_cmd), 50);
+    furi_hal_i2c_tx(
+        &furi_hal_i2c_handle_power, (0x3C << 1), oled_off_cmd, sizeof(oled_off_cmd), 50);
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
 
     // 2. Put Sub-GHz CC1101 radio to sleep

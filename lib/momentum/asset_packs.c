@@ -255,7 +255,11 @@ void asset_packs_init(void) {
                     if(cat_len < 64) {
                         char cat_probe[68];
                         snprintf(
-                            cat_probe, sizeof(cat_probe), "/%.*s/", (int)cat_len, ICON_PATHS[i].path);
+                            cat_probe,
+                            sizeof(cat_probe),
+                            "/%.*s/",
+                            (int)cat_len,
+                            ICON_PATHS[i].path);
                         if(strstr(furi_string_get_cstr(categories), cat_probe) == NULL) {
                             continue;
                         }

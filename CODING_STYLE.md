@@ -16,7 +16,7 @@ Also, we already have automatic rules checking and formatting,
 but it got its limitations and this guide is still mandatory.
 
 Some part of this project do have its own naming and coding guides.
-For example: assets. Take a look into `ReadMe.md` in assets folder for more details.
+For example: assets. Take a look into `README.md` in assets folder for more details.
 
 Also, 3rd party libraries are none of our concern.
 

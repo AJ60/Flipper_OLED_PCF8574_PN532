@@ -9,7 +9,7 @@
 
 Asset Packs allow you to load custom Animation and Icon sets without recompiling the firmware or messing with `manifest.txt` files directly. This firmware comes **pre-bundled with 55 curated asset packs** (Pokemon, Cyberpunk 2077, Akira, PipBoy, Rick and Morty, Star Wars, WatchDogs, BMO, and many more). 
 
-See the complete [**Asset Packs Catalog & Attribution Guide**](../../assets/packs/ReadMe.md) for full screenshots, descriptions, and artist credits.
+See the complete [**Asset Packs Catalog & Attribution Guide**](../../assets/packs/README.md) for full screenshots, descriptions, and artist credits.
 
 ---
 

@@ -15,7 +15,7 @@ static bool pn532_is_ready(const FuriHalI2cBusHandle* handle) {
     }
     uint8_t status = 0;
     furi_hal_i2c_acquire(handle);
-    bool ok = furi_hal_i2c_rx(handle, PN532_I2C_ADDR_8BIT, &status, 1, 20);
+    bool ok = furi_hal_i2c_rx(handle, PN532_I2C_ADDR_8BIT, &status, 1, 10);
     furi_hal_i2c_release(handle);
     return ok && ((status & 0x01) == 0x01);
 }
@@ -26,7 +26,7 @@ static Pn532Error pn532_wait_ready(const FuriHalI2cBusHandle* handle, uint32_t t
         if(pn532_is_ready(handle)) {
             return Pn532ErrorNone;
         }
-        furi_delay_ms(2);
+        furi_delay_ms(5);
     } while((furi_get_tick() - start) < timeout_ms);
     return Pn532ErrorTimeout;
 }
@@ -101,10 +101,19 @@ static Pn532Error pn532_read_response(
 
     furi_delay_ms(1);
 
+    // Bounded wire read: 1 status + 16 scan margin + 8 framing overhead + expected payload
+    size_t max_payload = (rx_len && *rx_len > 0) ? *rx_len : 4;
+    size_t wire_rx_len = 24 + max_payload;
+    if(wire_rx_len > 264) {
+        wire_rx_len = 264;
+    }
+    if(wire_rx_len < 24) {
+        wire_rx_len = 24;
+    }
+
     uint8_t raw[264] = {0};
     furi_hal_i2c_acquire(handle);
-    bool ok = furi_hal_i2c_rx(
-        handle, PN532_I2C_ADDR_8BIT, raw, sizeof(raw), timeout_ms > 100 ? timeout_ms : 100);
+    bool ok = furi_hal_i2c_rx(handle, PN532_I2C_ADDR_8BIT, raw, wire_rx_len, 25);
     furi_hal_i2c_release(handle);
     if(!ok) return Pn532ErrorBus;
 

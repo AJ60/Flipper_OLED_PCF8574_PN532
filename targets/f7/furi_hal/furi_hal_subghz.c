@@ -97,7 +97,9 @@ bool furi_hal_subghz_is_alive(void) {
 }
 
 bool furi_hal_subghz_is_async_active(void) {
-    return (furi_hal_subghz.state == SubGhzStateAsyncRx || furi_hal_subghz.state == SubGhzStateAsyncTx);
+    return (
+        furi_hal_subghz.state == SubGhzStateAsyncRx ||
+        furi_hal_subghz.state == SubGhzStateAsyncTx);
 }
 
 // Token bucket for duty cycle enforcement

@@ -525,9 +525,17 @@ bool furi_hal_i2c_raw_read(
     }
     if(i2c == I2C1) {
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_sda, GpioModeAltFunctionOpenDrain, GpioPullUp, GpioSpeedHigh, GpioAltFn4I2C1);
+            &gpio_i2c_1_sda,
+            GpioModeAltFunctionOpenDrain,
+            GpioPullUp,
+            GpioSpeedHigh,
+            GpioAltFn4I2C1);
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_scl, GpioModeAltFunctionOpenDrain, GpioPullUp, GpioSpeedHigh, GpioAltFn4I2C1);
+            &gpio_i2c_1_scl,
+            GpioModeAltFunctionOpenDrain,
+            GpioPullUp,
+            GpioSpeedHigh,
+            GpioAltFn4I2C1);
     }
     if(!LL_I2C_IsEnabled(i2c)) {
         LL_I2C_Enable(i2c);
@@ -561,9 +569,17 @@ bool furi_hal_i2c_raw_write(
     }
     if(i2c == I2C1) {
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_sda, GpioModeAltFunctionOpenDrain, GpioPullUp, GpioSpeedHigh, GpioAltFn4I2C1);
+            &gpio_i2c_1_sda,
+            GpioModeAltFunctionOpenDrain,
+            GpioPullUp,
+            GpioSpeedHigh,
+            GpioAltFn4I2C1);
         furi_hal_gpio_init_ex(
-            &gpio_i2c_1_scl, GpioModeAltFunctionOpenDrain, GpioPullUp, GpioSpeedHigh, GpioAltFn4I2C1);
+            &gpio_i2c_1_scl,
+            GpioModeAltFunctionOpenDrain,
+            GpioPullUp,
+            GpioSpeedHigh,
+            GpioAltFn4I2C1);
     }
     if(!LL_I2C_IsEnabled(i2c)) {
         LL_I2C_Enable(i2c);
