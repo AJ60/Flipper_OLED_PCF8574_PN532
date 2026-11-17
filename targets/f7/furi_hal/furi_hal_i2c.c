@@ -253,8 +253,17 @@ static void furi_hal_i2c_recover_bus(const FuriHalI2cBusHandle* handle) {
     furi_hal_gpio_init_ex(
         scl_pin, GpioModeAltFunctionOpenDrain, GpioPullUp, GpioSpeedHigh, alt_fn);
 
-    // 6. Enable I2C peripheral
+    // 6. Clear peripheral error and status flags before re-enabling
+    LL_I2C_ClearFlag_BERR(handle->bus->i2c);
+    LL_I2C_ClearFlag_ARLO(handle->bus->i2c);
+    LL_I2C_ClearFlag_OVR(handle->bus->i2c);
+    LL_I2C_ClearFlag_NACK(handle->bus->i2c);
+    LL_I2C_ClearFlag_STOP(handle->bus->i2c);
+
+    // 7. Enable I2C peripheral and re-arm essential options
     LL_I2C_Enable(handle->bus->i2c);
+    LL_I2C_EnableClockStretching(handle->bus->i2c);
+    LL_I2C_EnableAutoEndMode(handle->bus->i2c);
 }
 
 bool furi_hal_i2c_rx_ext(

@@ -24,7 +24,7 @@ void furi_hal_light_init(void) {
 }
 
 void furi_hal_light_set(Light light, uint8_t value) {
-    if(furi_hal_power_is_shutdown()) {
+    if(furi_hal_power_is_shutdown() || FURI_IS_ISR()) {
         return;
     }
     // PCF8574 only supports on/off, not PWM brightness

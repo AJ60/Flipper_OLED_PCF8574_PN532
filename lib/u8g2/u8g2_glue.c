@@ -198,13 +198,12 @@ uint8_t u8x8_byte_hw_i2c_stm32(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void*
                 furi_delay_ms(1);
             }
             if(!success) {
-                // On transient I2C contention, safely release bus, reset index, and flag reinit
+                // On transient I2C contention, safely release bus, reset index, and flag reinit.
+                // Never clear s_display_is_present: the OLED panel is permanently wired to the
+                // board, and clearing presence would permanently freeze GUI rendering!
                 buf_idx = 0;
                 furi_hal_i2c_release(&furi_hal_i2c_handle_power);
-                if(s_display_is_present) {
-                    s_display_is_present = false;
-                    display_needs_reinit = true;
-                }
+                display_needs_reinit = true;
                 return 0;
             }
         }
