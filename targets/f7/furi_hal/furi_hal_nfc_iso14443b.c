@@ -159,6 +159,7 @@ const FuriHalNfcTechBase furi_hal_nfc_iso14443b = {
         {
             .init = furi_hal_nfc_iso14443b_listener_init,
             .deinit = furi_hal_nfc_iso14443b_listener_deinit,
+            .wait_event = furi_hal_nfc_wait_event_common,
             .tx = furi_hal_nfc_iso14443b_listener_tx,
             .rx = furi_hal_nfc_iso14443b_listener_rx,
             .sleep = furi_hal_nfc_iso14443b_listener_sleep,

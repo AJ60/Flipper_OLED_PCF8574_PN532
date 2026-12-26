@@ -65,11 +65,13 @@ static void furi_hal_nfc_iso15693_listener_free(FuriHalNfcIso15693Listener* inst
 }
 #endif
 
+#if !defined(FURI_HAL_NFC_CHIP_PN532)
 static FuriHalNfcIso15693Poller* furi_hal_nfc_iso15693_poller_alloc(void) {
     FuriHalNfcIso15693Poller* instance = malloc(sizeof(FuriHalNfcIso15693Poller));
 
     return instance;
 }
+#endif
 
 static void furi_hal_nfc_iso15693_poller_free(FuriHalNfcIso15693Poller* instance) {
     furi_check(instance);
@@ -113,11 +115,11 @@ static FuriHalNfcError furi_hal_nfc_iso15693_common_init(const FuriHalSpiBusHand
 #endif
 
 static FuriHalNfcError furi_hal_nfc_iso15693_poller_init(const FuriHalSpiBusHandle* handle) {
+#if !defined(FURI_HAL_NFC_CHIP_PN532)
     furi_check(furi_hal_nfc_iso15693_poller == NULL);
 
     furi_hal_nfc_iso15693_poller = furi_hal_nfc_iso15693_poller_alloc();
 
-#if !defined(FURI_HAL_NFC_CHIP_PN532)
     // Enable Subcarrier Stream mode, OOK modulation
     st25r3916_change_reg_bits(
         handle,
@@ -386,6 +388,7 @@ static FuriHalNfcError
     return FuriHalNfcErrorNone;
 }
 
+#if !defined(FURI_HAL_NFC_CHIP_PN532)
 static void furi_hal_nfc_iso15693_parser_callback(Iso15693ParserEvent event, void* context) {
     furi_check(context);
 
@@ -394,8 +397,13 @@ static void furi_hal_nfc_iso15693_parser_callback(Iso15693ParserEvent event, voi
         furi_thread_flags_set(thread_id, FuriHalNfcEventInternalTypeTransparentDataReceived);
     }
 }
+#endif
 
 static FuriHalNfcEvent furi_hal_nfc_iso15693_wait_event(uint32_t timeout_ms) {
+#if defined(FURI_HAL_NFC_CHIP_PN532)
+    UNUSED(timeout_ms);
+    return FuriHalNfcEventTimeout;
+#else
     FuriHalNfcEvent event = 0;
 
     FuriThreadId thread_id = furi_thread_get_current_id();
@@ -423,6 +431,7 @@ static FuriHalNfcEvent furi_hal_nfc_iso15693_wait_event(uint32_t timeout_ms) {
     iso15693_parser_stop(furi_hal_nfc_iso15693_listener->parser);
 
     return event;
+#endif
 }
 
 static FuriHalNfcError furi_hal_nfc_iso15693_listener_tx(

@@ -966,16 +966,17 @@ FuriHalNfcError furi_hal_nfc_poller_tx_common(
         actual_len = send_len - 1;
     }
 
+    uint8_t first_byte = actual_len > 0 ? actual_tx[0] : 0;
     furi_hal_pn532_ctx.rx_len = sizeof(furi_hal_pn532_ctx.rx_buf) - 4;
     FURI_LOG_D(
         TAG,
         "InDataExchange: tg=1, tx_data[0]=0x%02X, actual_len=%zu, is_iso_dep=%d, target_detected=%d",
-        actual_tx[0],
+        first_byte,
         actual_len,
         is_iso_dep_i_block,
         furi_hal_pn532_ctx.target_detected);
 
-    uint32_t trx_timeout = (actual_tx[0] == 0x50 && actual_len == 2) ? 15 : 500;
+    uint32_t trx_timeout = (first_byte == 0x50 && actual_len == 2) ? 15 : 500;
     Pn532Error pn_err = pn532_in_data_exchange(
         PN532_I2C_BUS,
         1,
