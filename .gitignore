@@ -99,6 +99,9 @@ CHANGELOG_v*.md
 telegram_bot/
 *.otp.bin
 mics/FlipperOTP/*.bin
+mics/FlipperOTP/*.exe
+mics/qFlipperMod/qFlipperMod.7z
+mics/Asset-Packs/
 scripts/diy_otp_*.bin
 /analyze_map.py
 /get_cmds.py
