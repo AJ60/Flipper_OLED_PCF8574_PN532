@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: 📖 Hardware Build Guide & Wiring Diagrams
-    url: https://github.com/AJ60/Flipper_OLED_PCF8574_PN532#-easy-visual-wiring-guide-breadboard-style
+    url: https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/blob/main/README.md
     about: Step-by-step hardware assembly, wiring diagrams, and pin mapping tables.
   - name: 🔧 Engineering Documentation
     url: https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/tree/main/documentation

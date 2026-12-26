@@ -15,11 +15,14 @@
 
 ## 🚀 How to Use
 
+> [!CAUTION]
+> **DO NOT click "REPAIR" in qFlipper on DIY `Flipper_OLED_PCF8574_PN532` hardware.**
+> Because `PB4` is shared (I2C3 SDA / SPI NFC MISO / LPUART1 TX), flashing the stock Flipper bootloader via **"REPAIR"** causes a DFU bootloop. Use the custom firmware update package (`.tgz`) or DFU full image (`.dfu`/`.bin`) from `dist/f7-C/` instead.
+
 1. Extract **`qFlipperMod.7z`** to a folder on your computer using 7-Zip or WinRAR.
 2. Put your WeAct STM32WB55 board into **DFU mode** (hold **BOOT0**, connect USB, release **BOOT0**).
 3. Run **`qFlipper.exe`** from the extracted directory.
-4. When qFlipper reports **"RECOVERY MODE"**, click **"REPAIR"** to flash the Flipper bootloader.
-5. Once complete, put the board back into DFU mode and select **"Install from file"** to flash the custom **`.tgz`** firmware package from [Releases](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/releases).
+4. Select **"Install from file"** to flash the custom **`.tgz`** / **`.dfu`** firmware package from [Releases](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/releases). **Never** click **"REPAIR"**.
 
 ---
 

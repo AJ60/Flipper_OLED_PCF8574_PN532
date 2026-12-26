@@ -38,14 +38,15 @@ jobs:
         run: |
           mkdir -p release_assets
           # Standalone firmware binaries
-          cp -v build/f7-firmware-C/firmware.bin release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.bin || true
-          cp -v build/f7-firmware-C/firmware.dfu release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.dfu || true
-          cp -v build/f7-firmware-C/firmware.hex release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.hex || true
+          cp -v build/f7-firmware-C/firmware.bin release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.bin
+          cp -v build/f7-firmware-C/firmware.dfu release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.dfu
+          cp -v build/f7-firmware-C/firmware.hex release_assets/flipper-z-f7-firmware-oled-${{ github.ref_name }}.hex
           # Standalone updater binaries
-          cp -v build/f7-updater-C/updater.dfu release_assets/flipper-z-f7-updater-oled-${{ github.ref_name }}.dfu || true
+          cp -v build/f7-updater-C/updater.dfu release_assets/flipper-z-f7-updater-oled-${{ github.ref_name }}.dfu
           # qFlipper update packages
-          cp -v dist/f7-C/*.tgz release_assets/ || true
-          cp -v dist/f7-C/*.zip release_assets/ || true
+          cp -v dist/f7-C/*.tgz release_assets/
+          cp -v dist/f7-C/*.zip release_assets/
+          (cd release_assets && sha256sum * > SHA256SUMS.txt)
 
       - name: "Create GitHub Release"
         uses: softprops/action-gh-release@v2

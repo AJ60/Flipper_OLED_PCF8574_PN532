@@ -6,14 +6,19 @@ import os
 if __name__ == "__main__":
     with open(os.environ["GITHUB_EVENT_PATH"], "r") as f:
         event = json.load(f)
-    release = requests.get(
-        event["release"]["url"],
-        headers={
-            "Accept": "application/vnd.github.v3+json",
-            "Authorization": f"token {os.environ['GITHUB_TOKEN']}"
-        }
-    ).json()
-    version_tag = release["tag_name"]
+    if "release" in event and "url" in event["release"]:
+        release = requests.get(
+            event["release"]["url"],
+            headers={
+                "Accept": "application/vnd.github.v3+json",
+                "Authorization": f"token {os.environ['GITHUB_TOKEN']}",
+            },
+        ).json()
+        version_tag = release["tag_name"]
+    else:
+        version_tag = os.environ.get("GITHUB_REF_NAME") or event.get(
+            "ref", "unknown"
+        ).removeprefix("refs/tags/")
 
     with open("CHANGELOG.md", "r") as f:
         changelog = f.read()
