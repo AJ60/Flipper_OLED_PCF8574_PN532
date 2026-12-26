@@ -120,10 +120,6 @@ void furi_hal_rfid_init(void) {
     NVIC_SetPriority(COMP_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(), 10, 0));
     NVIC_EnableIRQ(COMP_IRQn);
 #else
-    furi_check(furi_hal_rfid == NULL);
-    furi_hal_rfid = malloc(sizeof(FuriHalRfid));
-    furi_check(furi_hal_rfid);
-    memset(furi_hal_rfid, 0, sizeof(FuriHalRfid));
     FURI_LOG_I(TAG, "LF-RFID disabled: PA1 (Sub-GHz) and PA2 (PN532 I2C3) preserved");
 #endif
 }

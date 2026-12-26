@@ -6,7 +6,7 @@ App(
         "gpio",
         "ibutton",
         "infrared",
-        "lfrfid",
+        # "lfrfid",  # Disabled: PA1 (Sub-GHz) and PA2 (PN532 I2C3 IRQ) preserved
         "nfc",
         "subghz",
         "bad_kb",
