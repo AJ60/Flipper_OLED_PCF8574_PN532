@@ -6,7 +6,7 @@ import string
 import os
 
 def generate_random_name():
-    # Flipper Zero names usually look like "Artemis" or "Ronaldo" (capitalized, max 8 chars)
+    # Flipper Zero names usually look like "Artemis" or "DIYFlip" (capitalized, max 8 chars)
     # Let's generate a random 8-character string for fun, starting with a capital letter
     first_char = random.choice(string.ascii_uppercase)
     rest_chars = ''.join(random.choices(string.ascii_lowercase + string.digits, k=7))
@@ -16,7 +16,7 @@ def main():
     parser = argparse.ArgumentParser(description="Generate 32-byte OTP binary file for STM32WB55 (Flipper Zero DIY)")
     
     parser.add_argument("-n", "--name", type=str, default=None,
-                        help="Device Name (exactly 8 characters, e.g. 'Ronaldo7')")
+                        help="Device Name (exactly 8 characters, e.g. 'Artemis1')")
     parser.add_argument("-v", "--version", type=int, default=12,
                         help="Board Version (default: 12)")
     parser.add_argument("-t", "--target", type=int, default=7,

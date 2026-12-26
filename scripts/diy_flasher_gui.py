@@ -620,7 +620,7 @@ class DIYFlasherApp:
 
         # Fields configuration
         fields = [
-            ("Device Name:", "DeviceName", "Enter 8-char Flipper Name", "Ronaldo"),
+            ("Device Name:", "DeviceName", "Enter 8-char Flipper Name", "Flipper"),
             (
                 "Board Version:",
                 "BoardVersion",

@@ -1,32 +1,33 @@
-# 🐬 DIY Flipper Zero (OLED Edition) — Cybersecurity Research Platform
+# 🐬 DIY Flipper Zero (OLED Edition) — STM32WB55 Embedded Firmware
 
 **Maintainer**: [**AJ60**](https://github.com/AJ60)  
 **Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 
 ---
 
-> **An advanced embedded firmware fork and hardware platform engineered specifically for Cybersecurity Researchers, RF Penetration Testers, Embedded Engineers, and Hardware Security Professionals.**  
-> Adapts the Momentum Flipper Zero firmware for custom STM32WB55 architectures featuring I2C OLED (SSD1306/SH1106), PCF8574 I2C keypad expander, NXP PN532 NFC frontend, CC1101 sub-GHz radio transceiver, and discrete 125 kHz RFID hardware.
+> **An open-source embedded firmware port and hardware reference adapting [Momentum Firmware](https://github.com/Next-Flip/Momentum-Firmware) to custom STM32WB55 hardware.**  
+> Built for students, embedded engineers, and hardware security researchers exploring dual-core Cortex-M4/M0+ firmware, I2C peripheral multiplexing, NFC/Sub-GHz protocol stacks, and low-cost Flipper-compatible builds using off-the-shelf breakout modules: SH1106/SSD1306 I2C OLED, PCF8574 I2C keypad expander, INA219 power monitor, NXP PN532 NFC frontend, CC1101 Sub-GHz transceiver (internal + external E07), and SPI microSD.
 
 [![CI Build](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/build.yml/badge.svg)](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/build.yml)
+[![Lint](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/lint.yml/badge.svg)](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/actions/workflows/lint.yml)
 [![FBT Build](https://img.shields.io/badge/build-FBT-blue.svg)](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
 [![Platform](https://img.shields.io/badge/platform-STM32WB55-orange.svg)](https://www.st.com/en/microcontrollers-microprocessors/stm32wb-series.html)
 [![Maintainer](https://img.shields.io/badge/maintainer-AJ60-brightgreen.svg)](https://github.com/AJ60)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)](LICENSE)
 
 > [!CAUTION]
-> ⚖️ **CRITICAL LEGAL, ETHICAL & REGULATORY DISCLAIMER**:  
-> **FOR AUTHORIZED CYBERSECURITY PROFESSIONALS & LAB RESEARCHERS ONLY.**  
-> This firmware and hardware platform incorporate advanced RF transmission, protocol analysis, and hardware interaction features intended solely for authorized security evaluations, academic vulnerability research, and controlled laboratory environments.
-> - **Authorized Access Only:** Operating RF transmitters (Sub-GHz, RFID, NFC) against systems without express, documented authorization is illegal.
-> - **RF Emission Compliance:** Transmission on unapproved frequencies or bypassing regional transmission restrictions (e.g. EU 433 MHz / US 915 MHz power caps) may violate national radio communications laws (FCC, CE, ITU, RED). Jamming, de-authentication, or disruption of communications must be conducted **strictly inside a calibrated RF shielded chamber or Faraday tent**.
-> - **Liability:** The developers, contributors, and maintainers assume **no responsibility or liability** for damages, legal violations, or adverse operational consequences resulting from the use or misuse of this repository.
+> ⚖️ **LEGAL, ETHICAL & REGULATORY DISCLAIMER**:  
+> This firmware and hardware reference are intended for authorized security testing, embedded systems education, and controlled laboratory research.
+> - **Authorized Access Only:** Operating RF transmitters (Sub-GHz, NFC) against systems without explicit authorization is illegal.
+> - **RF Emission Compliance:** Transmitting outside permitted ISM bands or power limits violates regional radio regulations (FCC, CE, RED, WPC, ITU). Always operate experimental RF features inside a shielded test environment.
+> - **Liability:** Maintainers and contributors assume no liability for damage, hardware bricking, or legal misuse.
 
 > [!WARNING]
-> 🚧 **HARDWARE BRING-UP & ARCHITECTURE NOTICE**:
-> - **Display & Keypad Subsystem**: SSD1306/SH1106 OLED (128×64) and PCF8574 keypad operate concurrently on `I2C1` with FreeRTOS priority-inheritance mutex guards, non-blocking chunked streaming, and interrupt-driven EXTI wakeups (`FuriThreadPriorityHigh`), guaranteeing zero input latency and zero idle bus congestion.
-> - **NFC Subsystem (NXP PN532)**: Dedicated `I2C3` bus (SDA: `PB4`, SCL: `PA7`) with bounded frame clocking (reducing I2C occupancy by up to 95%), active-low IRQ wake, and hardware collision protection. Verified with MIFARE Classic, NTAG21x, and EMV payment cards (ISO 14443-4).
-> - **Sub-GHz & 125 kHz RFID Coexistence**: Hardware mutex guards protect shared lines `PA1` (CC1101 capture vs RFID timer) and `PA2` (PN532 IRQ vs RFID carrier pull), preventing electrical shoot-through and signal corruption.
+> 🔧 **VERIFIED HARDWARE & FIRMWARE ARCHITECTURE**:
+> - **Display, Keypad & Power (`I2C1` @ 100 kHz):** SH1106 (1.3") / SSD1306 (0.96") 128×64 OLED (auto-detects `0x3C`/`0x3D`; SH1106 uses dedicated `0xAD 0x8B` DC-DC ON + `0x32` 8.0 V init sequence), PCF8574 keypad expander, and INA219 power monitor share `I2C1` under FreeRTOS mutex guards.
+> - **NFC Subsystem (`I2C3` @ 400 kHz):** NXP PN532 frontend on `PB4` (SDA), `PA7` (SCL), and `PA2` (active-low IRQ), with bounded frame reads and ISO14443-A/B/ISO15693 PN532 safety guards. **Never click "REPAIR" in stock qFlipper** — `PB4` is shared and flashing the stock bootloader causes a DFU bootloop.
+> - **Sub-GHz & Disabled 125 kHz LF-RFID:** 125 kHz LF-RFID is intentionally compiled out (`FURI_HAL_RFID_FEATURE_ENABLED 0` in `targets/f7/furi_hal/furi_hal_rfid.c`) and `lfrfid` is removed from `main_apps` to dedicate `PA1` to CC1101 Sub-GHz and `PA2` to PN532 IRQ.
+> - **Verified Memory Footprint (`TARGET_HW=7`, `COMPACT=1`):** `.text` 637.44 K, `.rodata` 179.62 K, `.data` 0.95 K, `.bss` 8.49 K, **205.65 K free flash** (205 flash pages, last page 58.69% full).
 
 
 ---
