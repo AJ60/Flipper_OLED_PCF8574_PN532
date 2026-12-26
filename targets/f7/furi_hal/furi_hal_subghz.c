@@ -159,10 +159,11 @@ bool furi_hal_subghz_lbt_check(FuriHalRegionBand* band) {
     furi_hal_subghz_idle();
 
     if(rssi > band->lbt_rssi_threshold) {
-        // Channel busy: random backoff
-        uint32_t backoff =
-            band->lbt_min_backoff_ms +
-            (furi_hal_random_get() % (band->lbt_max_backoff_ms - band->lbt_min_backoff_ms + 1));
+        // Channel busy: random backoff (guard against max < min underflow)
+        uint32_t span = (band->lbt_max_backoff_ms >= band->lbt_min_backoff_ms) ?
+                            (band->lbt_max_backoff_ms - band->lbt_min_backoff_ms + 1u) :
+                            1u;
+        uint32_t backoff = band->lbt_min_backoff_ms + (furi_hal_random_get() % span);
         furi_delay_ms(backoff);
         return false; // Caller should retry
     }

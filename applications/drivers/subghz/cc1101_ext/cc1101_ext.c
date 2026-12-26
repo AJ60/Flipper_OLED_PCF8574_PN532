@@ -1293,7 +1293,10 @@ bool subghz_device_cc1101_ext_start_async_tx(SubGhzDeviceCC1101ExtCallback callb
     // Start counter
     LL_TIM_EnableDMAReq_UPDATE(TIM17);
 
-    subghz_device_cc1101_ext_tx();
+    if(!subghz_device_cc1101_ext_tx()) {
+        subghz_device_cc1101_ext_stop_async_tx();
+        return false;
+    }
 
     LL_TIM_SetCounter(TIM17, 0);
     LL_TIM_EnableCounter(TIM17);
