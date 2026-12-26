@@ -2,11 +2,6 @@ This is an implementation of the classic Asteroids game for the [Flipper Zero](h
 
 # What's New
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 * Auto rapid fire (less wear on the buttons this way too)
 * Up button applies thrusters

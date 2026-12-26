@@ -1,10 +1,5 @@
 # File Format
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 All of the FlipBoard applictions save their settings file in the `SD Card/apps_data/flipboard` folder.  The file `flipboard_file.h` defines the methods to load and save the model (which is all of the configuration data for the main application).  The `flipboard_file.c` file implements these methods.  It uses the name of the model to create the file name.  

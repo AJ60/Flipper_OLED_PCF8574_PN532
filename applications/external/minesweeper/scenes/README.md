@@ -1,10 +1,5 @@
 # IMPORTANT INFO
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 This scene directory has 3 important files in addition to other scene specific files:

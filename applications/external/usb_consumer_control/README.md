@@ -1,10 +1,5 @@
 # USB Consumer Control
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 This is a Flipper Zero application for sending Consumer Control Button (CCB) presses as a USB HID device. This is useful for researching how various devices handle USB CCBs, for example in the context of kiosk breakouts. 
 

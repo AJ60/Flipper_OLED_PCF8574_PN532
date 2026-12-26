@@ -1,10 +1,5 @@
 # About the JavaScript engine {#js_about_js_engine}
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 > Developing applications for Flipper Zero is now much more accessible with the introduction of JavaScript support.

@@ -1,10 +1,5 @@
 # UntitledFlipperZero
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 [![FAP: Build and lint](https://github.com/MadLadSquad/UntitledFlipperZero/actions/workflows/ci.yaml/badge.svg)](https://github.com/MadLadSquad/UntitledFlipperZero/actions/workflows/ci.yaml)
 [![MIT license](https://img.shields.io/badge/License-MIT-blue.svg)](https://lbesson.mit-license.org/)

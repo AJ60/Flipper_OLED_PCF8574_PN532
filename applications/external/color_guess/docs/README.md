@@ -1,8 +1,3 @@
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 ## Color Guessing Game 
 
 Targeted at Web Developers, Graphical Designers and other nerds. 

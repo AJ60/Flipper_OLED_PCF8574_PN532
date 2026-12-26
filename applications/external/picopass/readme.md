@@ -1,10 +1,5 @@
 # Picopass
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 See readme: [https://lab.flipper.net/apps/picopass/](https://lab.flipper.net/apps/picopass/)

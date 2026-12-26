@@ -1,8 +1,3 @@
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 ## Example calls for TEA5767.c library<br>
 
 Device Initialization and Readiness<br>

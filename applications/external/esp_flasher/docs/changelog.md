@@ -1,8 +1,3 @@
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 ## v1.7
 
 Adds C5 support thanks to app changes by @Play2BReal and espressif library changes by @Dzarda7 !

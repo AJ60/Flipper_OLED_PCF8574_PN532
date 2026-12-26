@@ -1,10 +1,5 @@
 # Flipboard Common Code
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 This repository contains common code used by Flipboard projects.  Please let us know if you have any questions or comments!

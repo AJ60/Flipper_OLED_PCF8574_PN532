@@ -1,10 +1,5 @@
 # Voltage Calculator
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 VoltCalc is a simple voltage calculator to calculate values using Ohms Law V = R * I.

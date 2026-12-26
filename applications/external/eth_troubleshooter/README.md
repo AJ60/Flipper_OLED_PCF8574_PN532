@@ -1,10 +1,5 @@
 # Flipper Zero Ethernet Troubleshooter
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 This is a small helper that lets you connect your Flipper via RJ45 to your network

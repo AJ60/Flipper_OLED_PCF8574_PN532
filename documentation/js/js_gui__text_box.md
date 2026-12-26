@@ -1,10 +1,5 @@
 # Text box GUI view {#js_gui__text_box}
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 Displays a scrollable read-only text field.

@@ -1,10 +1,5 @@
 # FlipperZero_NFC_Playlist:
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 The idea behind this app is to allow for you to test multiple copies of NFC's at once as a bulk test
 ## How it works:

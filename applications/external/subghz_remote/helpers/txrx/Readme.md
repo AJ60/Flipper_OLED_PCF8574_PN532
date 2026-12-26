@@ -1,8 +1,3 @@
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 This is part of the official `SubGhz` app from [flipperzero-firmware](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532/tree/3217f286f03da119398586daf94c0723d28b872a/applications/main/subghz)
 
 With changes from [unleashed-firmware

@@ -1,10 +1,5 @@
 # SubGhz Playlist Creator
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 A Flipper Zero application for creating and managing playlists of .sub files.

@@ -1,10 +1,5 @@
 # #️⃣ Hex Viewer
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 Hex Viewer application for Flipper Zero!  

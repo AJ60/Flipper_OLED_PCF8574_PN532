@@ -2,11 +2,6 @@ A GPS-enabled file browser for Flipper Zero that displays SubGHz, NFC, and RFID 
 
 # Features
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 - **GPS Integration**: Uses real GPS coordinates to calculate distances to files
 - **Multi-format Support**: Scans **.sub**, **.nfc**, and **.rfid** files from standard directories

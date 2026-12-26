@@ -1,10 +1,5 @@
 # Sprite Assets
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 In this folder are the Pokemon sprite sources. They should all be 3 digits and numbered in the national Pokedex order.

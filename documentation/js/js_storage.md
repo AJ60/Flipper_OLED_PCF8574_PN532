@@ -1,10 +1,5 @@
 # Storage module {#js_storage}
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 The module allows you to access files and directories on the Flipper Zero filesystems. Call the `require` function to load the module before first using its methods:

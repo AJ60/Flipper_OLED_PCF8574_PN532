@@ -1,10 +1,5 @@
 # Nearby Files
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 [![](https://img.shields.io/badge/install-app_catalog-orange?style=for-the-badge)](https://lab.flipper.net/apps/nearby_files)

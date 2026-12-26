@@ -1,8 +1,3 @@
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 ## 2.0
 - Switched to C++ for better performance and maintainability.
 - Added support for comments on feed posts (press DOWN to view comments on the current post).

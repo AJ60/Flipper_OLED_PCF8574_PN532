@@ -1,10 +1,5 @@
 # Flipper Zero Color Guessing Game
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
  <div style="text-align:center">
  <img src="assets/flipper_logo_orange.png"/>

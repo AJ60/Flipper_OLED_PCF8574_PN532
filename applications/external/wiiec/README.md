@@ -1,10 +1,5 @@
 # [FlipperZero] Wii Extension Controller Protocol Analyser
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 This Protocol Analyser offers a full Test and Calibrate system for Wii Extension Controllers.
 

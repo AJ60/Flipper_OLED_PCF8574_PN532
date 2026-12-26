@@ -1,10 +1,5 @@
 # nRF24-Batch
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 Flipper Zero application for nRF24L01 external board. Sends batch commands.
 

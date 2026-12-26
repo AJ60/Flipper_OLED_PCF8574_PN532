@@ -1,10 +1,5 @@
 # flipperzero-cli-bridge
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 Allows CLI control from GUI, giving untethered access to sub-ghz chat, system diagnostics, and more.
 # Installation

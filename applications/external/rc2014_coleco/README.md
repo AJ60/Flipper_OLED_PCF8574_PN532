@@ -1,10 +1,5 @@
 # RC2014 ColecoVision Controller for Flipper Zero
 
-**Maintainer**: [**AJ60**](https://github.com/AJ60)  
-**Repository**: [https://github.com/AJ60/Flipper_OLED_PCF8574_PN532](https://github.com/AJ60/Flipper_OLED_PCF8574_PN532)
-
----
-
 
 
 A Flipper Zero application and [RC2014] module allowing the Flipper to be used as a controller for ColecoVision games on
