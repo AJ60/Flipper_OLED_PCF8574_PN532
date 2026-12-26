@@ -304,9 +304,16 @@ bool furi_hal_pcf8574_read_port_raw(uint8_t* port_state) {
     if(!port_state || !pcf8574_is_initialized) {
         return false;
     }
-    furi_hal_bus_enable(FuriHalBusI2C1);
+    bool bus_was_enabled = furi_hal_bus_is_enabled(FuriHalBusI2C1);
+    if(!bus_was_enabled) {
+        furi_hal_bus_enable(FuriHalBusI2C1);
+    }
     LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
-    return furi_hal_i2c_raw_read(I2C1, pcf8574_addr, port_state, 1, 50);
+    bool res = furi_hal_i2c_raw_read(I2C1, pcf8574_addr, port_state, 1, 50);
+    if(!bus_was_enabled) {
+        furi_hal_bus_disable(FuriHalBusI2C1);
+    }
+    return res;
 }
 
 bool furi_hal_pcf8574_write_pin_raw(uint8_t pin, bool value) {
@@ -319,10 +326,16 @@ bool furi_hal_pcf8574_write_pin_raw(uint8_t pin, bool value) {
     } else {
         new_state &= (uint8_t) ~(1u << pin);
     }
-    furi_hal_bus_enable(FuriHalBusI2C1);
+    bool bus_was_enabled = furi_hal_bus_is_enabled(FuriHalBusI2C1);
+    if(!bus_was_enabled) {
+        furi_hal_bus_enable(FuriHalBusI2C1);
+    }
     LL_RCC_SetI2CClockSource(LL_RCC_I2C1_CLKSOURCE_PCLK1);
     uint8_t byte = pcf8574_compose_byte(new_state);
     bool res = furi_hal_i2c_raw_write(I2C1, pcf8574_addr, &byte, 1, 50);
+    if(!bus_was_enabled) {
+        furi_hal_bus_disable(FuriHalBusI2C1);
+    }
     if(res) {
         pcf8574_current_state = new_state;
     }

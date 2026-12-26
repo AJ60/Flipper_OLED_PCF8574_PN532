@@ -82,10 +82,10 @@ void canvas_commit(Canvas* canvas) {
     // Send buffer to physical OLED display only if display is active and connected
     if(!display_is_sleeping && u8g2_display_is_connected()) {
         if(display_needs_reinit) {
-            display_needs_reinit = false;
             u8g2_InitDisplay(&canvas->fb);
             u8g2_SetPowerSave(&canvas->fb, 0);
             u8g2_SendBuffer(&canvas->fb);
+            display_needs_reinit = false;
         } else {
             u8g2_SendBuffer(&canvas->fb);
         }

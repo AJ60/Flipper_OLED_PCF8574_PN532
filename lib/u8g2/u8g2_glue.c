@@ -27,35 +27,32 @@ extern FuriMutex* furi_hal_i2c_bus_power_mutex;
 static volatile bool s_display_is_present = false;
 static volatile bool s_display_checked = false;
 static uint32_t s_last_display_check_tick = 0;
+static uint8_t s_detected_i2c_addr = SSD1306_I2C_ADDRESS;
 
 bool u8g2_display_is_connected(void) {
     if(s_display_is_present) {
         return true;
     }
     uint32_t now = furi_get_tick();
-    // Only skip the scan when the panel is known present AND recently checked.
-    // A scan that ran but found nothing must retry immediately instead of
-    // waiting the full 3s cooldown — a panel warming up or sharing the I2C
-    // power bus needs a prompt retry, not a 3s blind spot.
-    if(s_display_checked && s_display_is_present && (now - s_last_display_check_tick < 3000)) {
-        return true;
-    }
     if(!furi_hal_i2c_bus_power_mutex || FURI_IS_ISR()) {
         return false;
     }
     s_last_display_check_tick = now;
     furi_hal_i2c_acquire(&furi_hal_i2c_handle_power);
+    uint8_t detected_addr = SSD1306_I2C_ADDRESS;
     bool ready =
         furi_hal_i2c_is_device_ready(&furi_hal_i2c_handle_power, (SSD1306_I2C_ADDRESS << 1), 20);
     if(!ready) {
+        detected_addr = 0x3D;
         ready = furi_hal_i2c_is_device_ready(&furi_hal_i2c_handle_power, (0x3D << 1), 20);
     }
     furi_hal_i2c_release(&furi_hal_i2c_handle_power);
     s_display_checked = true;
     if(ready) {
+        s_detected_i2c_addr = detected_addr;
         s_display_is_present = true;
         display_needs_reinit = true;
-        FURI_LOG_I("U8G2", "SSD1306 OLED display detected on I2C power bus");
+        FURI_LOG_I("U8G2", "OLED display detected on I2C power bus at 0x%02X", detected_addr);
     }
     return ready;
 }
@@ -483,7 +480,7 @@ void u8g2_Setup_ssd1306_flipper(
 
     u8g2_SetupDisplay(
         u8g2, display_cb, u8x8_cad_ssd13xx_fast_i2c, u8x8_byte_hw_i2c_stm32, gpio_and_delay_cb);
-    u8x8_SetI2CAddress(&u8g2->u8x8, SSD1306_I2C_ADDRESS << 1);
+    u8x8_SetI2CAddress(&u8g2->u8x8, (uint8_t)(s_detected_i2c_addr << 1));
 
     buf = u8g2_m_16_8_f(&tile_buf_height);
     u8g2_SetupBuffer(u8g2, buf, tile_buf_height, u8g2_ll_hvline_vertical_top_lsb, rotation);

@@ -463,16 +463,41 @@ static const u8x8_display_info_t u8x8_sh1106_128x64_noname_display_info = {
     /* pixel_width = */ 128,
     /* pixel_height = */ 64};
 
+/* SH1106-specific init sequence: uses DC-DC enable (0xAD 0x8B) and pump voltage (0x32)
+   instead of SSD1306-only charge pump (0x8D 0x14) and horizontal addressing (0x20 0x00). */
+static const uint8_t u8x8_d_sh1106_128x64_noname_init_seq[] = {
+    U8X8_START_TRANSFER(), /* enable chip, delay is part of the transfer start */
+
+    U8X8_C(0x0ae), /* display off */
+    U8X8_CA(0x0d5, 0x080), /* clock divide ratio (0x00=1) and oscillator frequency (0x8) */
+    U8X8_CA(0x0a8, 0x03f), /* multiplex ratio 1/64 */
+    U8X8_CA(0x0d3, 0x000), /* display offset */
+    U8X8_C(0x040), /* set display start line to 0 */
+    U8X8_CA(0x0ad, 0x08b), /* SH1106 built-in DC-DC converter ON */
+    U8X8_C(0x032), /* SH1106 pump voltage 8.0 V */
+
+    U8X8_C(0x0a1), /* segment remap a0/a1 */
+    U8X8_C(0x0c8), /* c0: scan dir normal, c8: reverse */
+
+    U8X8_CA(0x0da, 0x012), /* com pin HW config */
+    U8X8_CA(0x081, 0x0cf), /* set contrast control */
+    U8X8_CA(0x0d9, 0x0f1), /* pre-charge period */
+    U8X8_CA(0x0db, 0x040), /* vcomh deselect level */
+
+    U8X8_C(0x0a4), /* output ram to display */
+    U8X8_C(0x0a6), /* non-inverted normal display mode */
+
+    U8X8_END_TRANSFER(), /* disable chip */
+    U8X8_END() /* end of sequence */
+};
+
 uint8_t u8x8_d_sh1106_128x64_noname(u8x8_t* u8x8, uint8_t msg, uint8_t arg_int, void* arg_ptr) {
     if(u8x8_d_ssd1306_sh1106_generic(u8x8, msg, arg_int, arg_ptr) != 0) return 1;
 
     switch(msg) {
     case U8X8_MSG_DISPLAY_INIT:
         u8x8_d_helper_display_init(u8x8);
-        /* maybe use a better init sequence */
-        /* https://www.mikrocontroller.net/topic/431371 */
-        /* the new sequence is added in the winstar constructor (see below), this is kept untouched */
-        u8x8_cad_SendSequence(u8x8, u8x8_d_ssd1306_128x64_noname_init_seq);
+        u8x8_cad_SendSequence(u8x8, u8x8_d_sh1106_128x64_noname_init_seq);
         break;
     case U8X8_MSG_DISPLAY_SETUP_MEMORY:
         u8x8_d_helper_display_setup_memory(u8x8, &u8x8_sh1106_128x64_noname_display_info);
